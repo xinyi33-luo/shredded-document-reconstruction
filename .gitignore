@@ -219,5 +219,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Original Kodak images
-data/raw/kodak/*.png
+# Generated datasets
+data/processed/
