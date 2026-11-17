@@ -69,7 +69,7 @@ SSD 低不保证真实顺序正确，所以质量与代价必须同时报告。�
 python -m src.evaluation --algorithm src.greedy:solve --image kodim07 --n 8 --seed 42 --solver-seed 42 --timeout 60
 ```
 
-当前若 `greedy.py` 尚为空，会记录缺少 `solve` 的错误；评价器本身不替代算法实现。把 `--algorithm` 改成其他模块的入口即可评价其他算法。
+`src/greedy.py` 已实现多起点贪心的 `solve`，可直接使用上述命令。把 `--algorithm` 改成其他模块的入口即可评价其他算法。重建图片和批量处理方法见 [贪心算法说明](greedy.md)。
 
 评价器会读取纸条，在主进程中直接调用 `matching_cost.py` 的 `load_strips` 和 `compute_cost_matrix`，确保评分使用当前纸条对应的矩阵，无需先运行 `matching_cost.py`。它不读取或覆盖可能过期的 `cost_matrix.npy`。
 
