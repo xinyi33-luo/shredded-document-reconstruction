@@ -4,6 +4,10 @@ Automatic reconstruction of shredded documents using combinatorial optimization 
 ## 协作开发
 
 代码编写、分支管理、提交与 Pull Request 流程见 [代码编写与 GitHub 协作流程](CONTRIBUTING.md)。
+
+算法统一使用 `solve(cost_matrix, *, seed=42)` 接口；评价指标、运行命令和统计口径见 [拼接算法统一评价接口](docs/evaluation.md)，实现位于 `src/evaluation.py`。
+
+已实现多起点贪心拼接：运行 `python src/greedy.py --image kodim07 --n 8` 处理单组数据，或 `python src/greedy.py --all` 批量处理已有数据。算法原理和输出说明见 [贪心算法说明](docs/greedy.md)。
 # 基于组合优化的碎纸片自动拼接
 
 本项目为计算机技能课程期末大作业，旨在研究基于图像匹配与组合优化算法的碎纸片自动拼接问题。
@@ -111,7 +115,7 @@ shredded-document-reconstruction/
 ├── scripts/
 │   ├── generate_strips.py      # 单张图片切割与随机打乱
 │   └── generate_dataset.py     # 批量生成实验数据
-├── src/                        # 拼接算法源代码（待实现）
+├── src/                        # SSD 匹配代价、贪心算法及统一评价
 ├── configs/                    # 实验配置（待完善）
 ├── results/                    # 实验结果与记录（待完善）
 ├── tests/                      # 正确性测试（待完善）
@@ -263,13 +267,13 @@ data/processed/kodim07/n008_seed42/
 
 这些文件可通过原始数据与本项目提供的生成脚本在本地重新生成。
 
-## 6. 拼接算法（待实现）
+## 6. 拼接算法
 
 项目计划实现以下算法：
 
 | 算法 | 核心思想 | 主要用途 |
 |---|---|---|
-| 贪心搜索（Greedy） | 根据局部匹配代价逐步构建排列 | 基准方法 |
+| 贪心搜索（Greedy） | 从每张纸条出发，逐步选择最低代价右邻居，再选最低总成本路径 | 已实现，基准方法 |
 | 束搜索（Beam Search） | 每轮保留多个候选部分排列 | 平衡搜索质量与计算成本 |
 | 局部搜索（Local Search） | 通过交换、移动等邻域操作改进排列 | 优化已有解 |
 | Held–Karp 动态规划 | 利用子集状态进行精确优化 | 小规模最优解对照 |
@@ -296,8 +300,9 @@ data/processed/kodim07/n008_seed42/
 | 原始图片收集 | 已完成 |
 | 单张图片切割与打乱 | 已完成 |
 | 批量数据生成 | 已完成 |
-| 匹配代价函数 | 待实现 |
-| 贪心搜索 | 待实现 |
+| 匹配代价函数 | 已实现：边界 RGB 的 SSD |
+| 贪心搜索 | 已实现：多起点最近邻，支持单组/批量运行 |
+| 统一算法评价 | 已实现：恢复质量、代价、时间及峰值内存 |
 | 束搜索 | 待实现 |
 | 局部搜索 | 待实现 |
 | Held–Karp 动态规划 | 待实现 |
