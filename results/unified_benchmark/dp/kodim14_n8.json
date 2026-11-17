@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "algorithm": "src.held_karp:solve",
+  "solver_seed": 42,
+  "timeout_s": 180.0,
+  "status": "ok",
+  "error": null,
+  "n_strips": 8,
+  "order": [
+    4,
+    3,
+    7,
+    5,
+    2,
+    0,
+    1,
+    6
+  ],
+  "adjacency_accuracy": 0.8571428571428571,
+  "exact_reconstruction": false,
+  "total_cost": 1843864.0,
+  "solve_time_s": 0.002460299998347182,
+  "peak_rss_mib": 38.41796875,
+  "memory_error": null,
+  "memory_scope": "worker_process_lifetime_peak_before_result_transfer",
+  "environment": {
+    "python": "3.11.7",
+    "numpy": "1.26.4",
+    "platform": "Windows-10-10.0.26200-SP0"
+  },
+  "instance": "D:\\shredded-document-reconstruction\\data\\processed\\kodim14\\n008_seed42",
+  "source_image": "kodim14.png",
+  "data_seed": 42,
+  "cost_metric": "ssd_boundary_rgb"
+}

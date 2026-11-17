@@ -6,8 +6,14 @@ import time
 
 import numpy as np
 
-from matching_cost import load_strips, compute_cost_matrix
-from held_karp import evaluate_order
+
+if __package__:
+    from .matching_cost import load_strips, compute_cost_matrix
+    from .held_karp import evaluate_order
+else:
+    from matching_cost import load_strips, compute_cost_matrix
+    from held_karp import evaluate_order
+
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -158,6 +164,26 @@ def multi_start_local_search(
             best_cost = cost
 
     return best_order, best_cost, total_iterations
+
+
+def solve(cost_matrix, *, seed=42):
+    """
+    统一评价接口：多起点 Insertion 局部搜索。
+
+    默认配置：
+        method = "insertion"
+        restarts = 10
+
+    返回：
+        list[int]，从左到右的最佳纸条排列。
+    """
+    best_order, _, _ = multi_start_local_search(
+        cost_matrix,
+        method="insertion",
+        restarts=10,
+        seed=seed
+    )
+    return best_order
 
 
 def main():

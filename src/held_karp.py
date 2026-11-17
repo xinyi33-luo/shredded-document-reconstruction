@@ -6,7 +6,12 @@ import time
 
 import numpy as np
 
-from matching_cost import load_strips, compute_cost_matrix
+
+if __package__:
+    from .matching_cost import load_strips, compute_cost_matrix
+else:
+    from matching_cost import load_strips, compute_cost_matrix
+
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -118,6 +123,28 @@ def held_karp(cost_matrix):
     best_order.reverse()
 
     return best_order, best_cost
+
+
+def solve(cost_matrix, *, seed=42):
+    """
+    统一评价接口：使用 Held-Karp 动态规划求解最优排列。
+
+    参数
+    ----
+    cost_matrix : ndarray
+        有向 SSD 匹配代价矩阵。
+    seed : int
+        为兼容统一评价接口而保留。
+        Held-Karp 是确定性算法，不使用随机种子。
+
+    返回
+    ----
+    list[int]
+        最优纸条排列。
+    """
+    best_order, _ = held_karp(cost_matrix)
+    return best_order
+
 
 
 def evaluate_order(order, metadata):
