@@ -19,7 +19,7 @@ def solve(cost_matrix, *, seed=42):
 - `seed` 是算法随机种子。随机算法应使用局部随机数生成器，例如 `np.random.default_rng(seed)`；确定性算法可以忽略该参数，但必须接受它。
 - 算法只根据输入矩阵求解，不读取原图、`metadata.json` 或正确顺序。评价器只把矩阵传给算法；这属于协作约定，并不是文件访问沙箱。
 - 可在自己的输入副本上修改矩阵，评价器始终使用原矩阵评分。
-- 统一基准暂限单进程算法，不另开子进程。额外算法参数在实现或包装入口中固定，并在实验记录中注明；不同参数设置应分别报告。
+- 统一基准暂限单进程算法，不另开子进程。额外算法参数可通过 `benchmark_solver(..., solver_kwargs={"beam_width": 100})` 传入，必须为 JSON 可表达的字典，不能覆盖 `seed` 和 `cost_matrix`。算法应将额外参数声明为可选关键字参数；旧接口保持兼容。不同参数设置分别报告。
 - 模块导入时不自动运行实验；计时代码外的模块级预计算也会破坏公平性，应放入 `solve`。
 
 ## 2. 单次结果的固定字段（schema_version = 1）
@@ -39,6 +39,7 @@ def solve(cost_matrix, *, seed=42):
 | `memory_error` | 字符串或 null | 内存测量失败原因；不会伪装成 0 MiB |
 | `memory_scope` | 字符串 | 固定为 `worker_process_lifetime_peak_before_result_transfer` |
 | `solver_seed` | 非负整数 | 算法种子，与数据打乱种子分开记录 |
+| `solver_kwargs` | 对象 | 额外算法参数，例如 `{"beam_width": 100}`；省略时为 `{}`，使用算法默认值 |
 | `timeout_s` | 秒 | 本次运行时间限额 |
 | `environment` | 对象 | Python、NumPy、操作系统版本 |
 
@@ -81,6 +82,8 @@ data/processed/kodim07/n008_seed42/evaluations/src_greedy_solve_seed42.json
 
 该路径被现有 `.gitignore` 忽略。同一算法、同一算法种子重复运行会覆盖同名报告；重复测量时，用 `--output` 指定不同 JSON 文件名保留每次结果。运行失败也写出报告并返回非零退出码。
 
+命令行还可通过 `--solver-kwargs` 传入 JSON 对象；非空参数会在默认文件名中增加稳定的参数摘要，避免不同配置相互覆盖。若显式指定 `--output`，由调用者选择不同文件名。束搜索更便于使用 `python src/beam_search.py --beam-width 100`，并在报告中直接记录束宽，见 [束搜索说明](beam_search.md)。
+
 ## 5. 在实验脚本中调用及汇总
 
 ```python
@@ -98,7 +101,7 @@ if __name__ == "__main__":
 
 以上为接口示意，需先加载变量。Windows 的多进程要求保留 `if __name__ == "__main__":` 保护；推荐在脚本中调用，不从交互式控制台调用。
 
-按“算法 + 纸条数量”分组，给每张图相同的重复次数。`summarize_results` 返回：
+按“算法 + solver_kwargs 参数 + 纸条数量”分组，给每张图相同的重复次数；不同束宽不能混合统计。旧报告缺少 `solver_kwargs` 时视为 `{}`。省略参数和显式传入默认值也视为不同配置，以免无意混合。`summarize_results` 返回：
 
 - `n_runs`、`n_valid`、`n_failed`：运行、合法完成及失败次数。
 - `exact_reconstruction_rate`：完全恢复次数 / 全部运行次数，失败计入分母。
