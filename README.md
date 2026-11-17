@@ -4,6 +4,8 @@ Automatic reconstruction of shredded documents using combinatorial optimization 
 ## 协作开发
 
 代码编写、分支管理、提交与 Pull Request 流程见 [代码编写与 GitHub 协作流程](CONTRIBUTING.md)。
+
+算法统一使用 `solve(cost_matrix, *, seed=42)` 接口；评价指标、运行命令和统计口径见 [拼接算法统一评价接口](docs/evaluation.md)，实现位于 `src/evaluation.py`。
 # 基于组合优化的碎纸片自动拼接
 
 本项目为计算机技能课程期末大作业，旨在研究基于图像匹配与组合优化算法的碎纸片自动拼接问题。
