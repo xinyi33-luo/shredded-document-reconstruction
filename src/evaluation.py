@@ -7,6 +7,7 @@
 
 import argparse
 import ctypes
+import hashlib
 import importlib
 import json
 import multiprocessing as mp
@@ -132,7 +133,7 @@ def _peak_rss_mib():
     return peak_bytes / (1024 ** 2)
 
 
-def _solver_worker(connection, solver_path, matrix, seed):
+def _solver_worker(connection, solver_path, matrix, seed, solver_kwargs):
     """只接收代价矩阵，不接收 metadata 或真实答案。"""
     started = None
     elapsed = None
@@ -145,7 +146,7 @@ def _solver_worker(connection, solver_path, matrix, seed):
             raise TypeError("指定的算法入口不可调用")
         # 子进程得到独立副本，允许算法原地修改；评分仍使用主进程原矩阵。
         started = perf_counter()
-        order = solve(matrix, seed=seed)
+        order = solve(matrix, seed=seed, **solver_kwargs)
         elapsed = perf_counter() - started
         payload = {"status": "ok", "order": order, "error": None}
     except BaseException as exc:
@@ -165,12 +166,15 @@ def _solver_worker(connection, solver_path, matrix, seed):
         connection.close()
 
 
-def benchmark_solver(solver_path, cost_matrix, correct_order, *, seed=42, timeout_s=60):
+def benchmark_solver(
+    solver_path, cost_matrix, correct_order, *, seed=42, timeout_s=60, solver_kwargs=None
+):
     """在全新 spawn 进程中运行一次算法并评价，返回可序列化字典。
 
     solver_path 如 'src.greedy:solve'。超时覆盖启动、导入、求解和结果传输，
     solve_time_s 只覆盖 solve 调用。必须从带 __main__ 保护的脚本调用。
     算法只能在本进程内计算，不得另开子进程或读取真实答案。
+    solver_kwargs 是可选的 JSON 参数字典，例如 {"beam_width": 100}。
     """
     matrix = _validate_matrix(cost_matrix)
     truth = _validate_order(correct_order, len(matrix))
@@ -181,10 +185,21 @@ def benchmark_solver(solver_path, cost_matrix, correct_order, *, seed=42, timeou
     if isinstance(seed, bool) or not isinstance(seed, Integral) or seed < 0:
         raise ValueError("seed 必须是非负整数")
     seed = int(seed)
+    if solver_kwargs is None:
+        solver_kwargs = {}
+    if not isinstance(solver_kwargs, dict) or any(
+        not isinstance(key, str) for key in solver_kwargs
+    ):
+        raise ValueError("solver_kwargs 必须是键为字符串的字典")
+    if {"seed", "cost_matrix"} & solver_kwargs.keys():
+        raise ValueError("solver_kwargs 不能覆盖 seed 或 cost_matrix")
+    # 固定为 JSON 可表达的参数，复制后传入进程并记录，避免静默遗漏配置。
+    solver_kwargs = json.loads(json.dumps(solver_kwargs, allow_nan=False))
     result = {
         "schema_version": 1,
         "algorithm": solver_path,
         "solver_seed": seed,
+        "solver_kwargs": solver_kwargs,
         "timeout_s": float(timeout_s),
         "status": "error",
         "error": None,
@@ -206,7 +221,9 @@ def benchmark_solver(solver_path, cost_matrix, correct_order, *, seed=42, timeou
     context = mp.get_context("spawn")
     receive, send = context.Pipe(duplex=False)
     process = context.Process(
-        target=_solver_worker, args=(send, solver_path, matrix, seed), daemon=True
+        target=_solver_worker,
+        args=(send, solver_path, matrix, seed, solver_kwargs),
+        daemon=True,
     )
     wall_start = perf_counter()
     try:
@@ -238,15 +255,20 @@ def benchmark_solver(solver_path, cost_matrix, correct_order, *, seed=42, timeou
 
 
 def summarize_results(results):
-    """汇总同一算法、同一规模的一组运行；失败计入完全恢复率的分母。"""
+    """汇总同一算法、参数和规模的一组运行；失败计入完全恢复率分母。"""
     results = list(results)
     if not results:
         raise ValueError("没有可汇总的结果")
-    if len({(r["algorithm"], r["n_strips"]) for r in results}) != 1:
-        raise ValueError("请按算法和纸条数量分组后汇总")
+    configurations = {
+        (r["algorithm"], r["n_strips"], json.dumps(r.get("solver_kwargs", {}), sort_keys=True))
+        for r in results
+    }
+    if len(configurations) != 1:
+        raise ValueError("请按算法、算法参数和纸条数量分组后汇总")
     valid = [r for r in results if r["status"] == "ok"]
     summary = {
         "algorithm": results[0]["algorithm"],
+        "solver_kwargs": results[0].get("solver_kwargs", {}),
         "n_strips": results[0]["n_strips"],
         "n_runs": len(results),
         "n_valid": len(valid),
@@ -273,6 +295,7 @@ def main():
     parser.add_argument("--seed", type=int, default=42, help="数据打乱种子")
     parser.add_argument("--solver-seed", type=int, default=42, help="算法随机种子")
     parser.add_argument("--timeout", type=float, default=60, help="单次运行限额，秒")
+    parser.add_argument("--solver-kwargs", type=json.loads, help="算法关键字参数的 JSON 对象")
     parser.add_argument("--output", type=Path, help="可选的 JSON 输出路径")
     args = parser.parse_args()
 
@@ -294,10 +317,14 @@ def main():
     result = benchmark_solver(
         args.algorithm, matrix, metadata["correct_order"],
         seed=args.solver_seed, timeout_s=args.timeout,
+        solver_kwargs=args.solver_kwargs,
     )
     result.update(instance=str(instance), source_image=metadata["source_image"],
                   data_seed=args.seed, cost_metric="ssd_boundary_rgb")
     name = args.algorithm.replace(":", "_").replace(".", "_")
+    if result["solver_kwargs"]:
+        parameters = json.dumps(result["solver_kwargs"], sort_keys=True).encode("utf-8")
+        name += "_params" + hashlib.sha256(parameters).hexdigest()[:12]
     output = args.output or instance / "evaluations" / f"{name}_seed{args.solver_seed}.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     content = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
