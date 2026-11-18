@@ -1,0 +1,136 @@
+{
+  "updated_at_utc": "2026-11-18T11:39:03.147058+00:00",
+  "completed": 32,
+  "total": 220,
+  "last_instance": "greedy/kodim13_n8",
+  "failures": [
+    {
+      "instance": "greedy/kodim01_n6",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim01_n8",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim01_n12",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim01_n16",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim01_n24",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim01_n32",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim02_n6",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim02_n8",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim02_n12",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim02_n16",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim02_n24",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim02_n32",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim05_n6",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim05_n8",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim05_n12",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim05_n16",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim05_n24",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim05_n32",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim07_n6",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim07_n8",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim07_n12",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim07_n16",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim07_n24",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim07_n32",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim08_n6",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim08_n8",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim08_n12",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim08_n16",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim08_n24",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim08_n32",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim13_n6",
+      "returncode": 1
+    },
+    {
+      "instance": "greedy/kodim13_n8",
+      "returncode": 1
+    }
+  ]
+}

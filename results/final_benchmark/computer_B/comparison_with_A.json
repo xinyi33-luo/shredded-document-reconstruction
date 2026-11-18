@@ -1,0 +1,11 @@
+{
+  "compared_instances": 220,
+  "compared_fields": [
+    "order",
+    "adjacency_accuracy",
+    "exact_reconstruction",
+    "total_cost"
+  ],
+  "matching_instances": 220,
+  "differences": []
+}
