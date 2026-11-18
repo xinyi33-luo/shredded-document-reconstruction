@@ -10,6 +10,11 @@ Automatic reconstruction of shredded documents using combinatorial optimization 
 已实现多起点贪心拼接：运行 `python src/greedy.py --image kodim07 --n 8` 处理单组数据，或 `python src/greedy.py --all` 批量处理已有数据。算法原理和输出说明见 [贪心算法说明](docs/greedy.md)。
 
 已实现束搜索：运行 `python src/beam_search.py --image kodim07 --n 8 --beam-width 100` 处理单组数据，或 `python src/beam_search.py --all --beam-width 100` 批量处理已有数据。参数和输出说明见 [束搜索算法说明](docs/beam_search.md)。
+
+已实现 Held–Karp 动态规划：运行 `python src/held_karp.py --image kodim07 --n 8` 求解单组数据的 SSD 全局最优排列；支持通过统一评价接口进行批量实验。算法原理、复杂度和验证结果见 [Held–Karp 动态规划说明](docs/held_karp.md)。
+
+已实现多起点局部搜索：运行 `python src/local_search.py --image kodim07 --n 8 --method insertion --restarts 10` 处理单组数据。支持 Swap 和 Insertion 两种邻域操作，并已开展随机重启实验。算法原理和实验说明见 [局部搜索算法说明](docs/local_search.md)。
+
 # 基于组合优化的碎纸片自动拼接
 
 本项目为计算机技能课程期末大作业，旨在研究基于图像匹配与组合优化算法的碎纸片自动拼接问题。
