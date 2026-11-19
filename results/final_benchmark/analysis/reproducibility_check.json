@@ -1,0 +1,16 @@
+{
+  "computer_A_rows": 220,
+  "computer_B_rows": 220,
+  "paired_instances": 220,
+  "matching_instances": 220,
+  "mismatch_count": 0,
+  "compared_fields": [
+    "order",
+    "adjacency_accuracy",
+    "exact_reconstruction",
+    "total_cost",
+    "solver_seed",
+    "solver_kwargs"
+  ],
+  "note": "Time and memory are recorded separately, not required to match."
+}
