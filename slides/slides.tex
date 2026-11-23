@@ -5,6 +5,10 @@
 \usepackage[english]{babel}
 \usepackage[UTF8,fontset=fandol]{ctex}
 \usepackage{bm,amsmath,amssymb,array,graphicx,booktabs,hyperref}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc}
 \usetheme{default}
 \usecolortheme{default}
 \usefonttheme{default}
@@ -51,48 +55,631 @@
 \end{frame}
 
 % Body 2/10
-\begin{frame}{模型与算法：最小代价的有向开放路径}
-\small
-{\footnotesize
-设 $n$ 为纸条数量，$H$ 为像素高度。
-$R_i(y,c)$、$L_j(y,c)$ 为纸条 $i$ 右边界、纸条 $j$ 左边界的像素值；$y$ 为行号，$c$ 对应红、绿、蓝通道。
-$C_{ij}$ 为 $j$ 接在 $i$ 右侧的边界匹配代价。$S_n$ 为 $n$ 个纸条编号的\key{所有排列组成的集合}，优化目标是寻找一个排列使 $n-1$ 对相邻纸条的边界匹配代价之和最小。}
-\vspace{-2mm}
-\[
-C_{ij}=\sum_{y=1}^{H}\sum_{c=1}^{3}(R_i(y,c)-L_j(y,c))^2,
-\quad \min_{\pi\in S_n}\sum_{k=1}^{n-1}C_{\pi_k,\pi_{k+1}}.
-\]
-\begin{center}
-\footnotesize\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}p{2.3cm}p{5.2cm}p{2.4cm}@{}}
-\toprule
-算法 & 搜索方式 & 主要计算开销\\\midrule
-多起点 Greedy & 枚举起点，逐步接最低代价右邻居 & $O(n^3)$\\
-Beam Search & 全起点扩展，每层保留 100 条路径 & 扩展、堆筛选\\
-Local Search & Insertion 最优改进，10 次随机启动 & 每轮 $O(n^3)$\\
-Held--Karp DP & 保存访问子集与末端，回溯最优路径 & $O(n^2 2^n)$\\\bottomrule
-\end{tabular}
-\end{center}
-\vspace{-1mm}
-{\footnotesize
-DP 中，$S$ 是已访问纸条的集合，$D(S,j)=\min_{i\in S\setminus\{j\}}\{D(S\setminus\{j\},i)+C_{ij}\}$是恰好访问 $S$、以 $j$ 结尾的最小路径代价（$S$ 与排列集合 $S_n$ 含义不同）。}
+
+% 模型页
+\begin{frame}{模型：从边界匹配到路径优化}
+	\small
+	
+	将纸条视为节点，边界匹配代价视为有向边权。
+	
+	\vspace{2mm}
+	
+	\begin{center}
+		\begin{tikzpicture}[
+			>=Stealth,
+			strip/.style={
+				draw=gray,
+				fill=gray!12,
+				minimum width=1.2cm,
+				minimum height=1.8cm,
+				inner sep=0pt
+			}
+			]
+			
+			% 三个碎片
+			\node[strip] (a) at (0,0) {};
+			\node[strip] (b) at (3,0) {};
+			\node[strip] (c) at (6,0) {};
+			
+			% 碎片内部的示意纹理
+			\foreach \x in {0,3,6}{
+				\begin{scope}[shift={(\x,0)}]
+					\fill[green!30!gray!40]
+					(-0.55,-0.85) --
+					(-0.55,-0.15) --
+					(-0.15,0.35) --
+					(0.15,-0.1) --
+					(0.55,0.45) --
+					(0.55,-0.85) -- cycle;
+				\end{scope}
+			}
+			
+			% 左右边界
+			\foreach \s in {a,b,c}{
+				\draw[orange!85!black,line width=2.5pt]
+				(\s.north west) -- (\s.south west);
+				\draw[blue!70,line width=2.5pt]
+				(\s.north east) -- (\s.south east);
+			}
+			
+			% 碎片编号
+			\node[below=1mm of a] {碎片 $i$};
+			\node[below=1mm of b] {碎片 $j$};
+			\node[below=1mm of c] {碎片 $k$};
+			
+			% 有向边权
+			\draw[->,thick,blue!70]
+			(a.east) -- node[above] {$C_{ij}$} (b.west);
+			\draw[->,thick,blue!70]
+			(b.east) -- node[above] {$C_{jk}$} (c.west);
+			
+		\end{tikzpicture}
+		
+		{\footnotesize
+			\textcolor{blue!70}{\rule{2mm}{2mm}} 右边界
+			\qquad
+			\textcolor{orange!85!black}{\rule{2mm}{2mm}} 左边界
+		}
+	\end{center}
+	
+	\vspace{-2mm}
+	
+	\key{边界匹配代价（SSD）}
+	\[
+	C_{ij}=
+	\sum_{y=1}^{H}\sum_{c=1}^{3}
+	\bigl(R_i(y,c)-L_j(y,c)\bigr)^2.
+	\]
+	
+	{\footnotesize
+		其中 $H$ 为像素高度，$c$ 为 RGB 通道，
+		$R_i$ 和 $L_j$ 分别表示碎片 $i$ 的右边界和
+		碎片 $j$ 的左边界。
+	}
+	
+	\vspace{1mm}
+	
+	\key{组合优化目标}
+	\[
+	\min_{\pi\in S_n}
+	\sum_{k=1}^{n-1}C_{\pi_k,\pi_{k+1}}.
+	\]
+	
+	{\footnotesize
+		$S_n$ 为 $n$ 个碎片编号的所有排列组成的集合。
+	}
+	
+	\vspace{1mm}
+	
+	\begin{block}{问题本质}
+		寻找最小代价的有向 Hamilton 路径，每个节点恰好访问一次，
+		无需首尾相连。
+	\end{block}
+	
 \end{frame}
+
+
+
+% 算法页
+\begin{frame}{求解算法：四种不同的搜索策略}
+	
+	\footnotesize
+	
+	% 减少公式上下留白
+	\setlength{\abovedisplayskip}{3pt}
+	\setlength{\belowdisplayskip}{3pt}
+	\setlength{\abovedisplayshortskip}{2pt}
+	\setlength{\belowdisplayshortskip}{2pt}
+	
+	% ================ 第一排 ================
+	\begin{columns}[T,onlytextwidth]
+		
+		% ---------- Greedy ----------
+		\column{0.48\textwidth}
+		
+		\key{多起点 Greedy}
+		
+		\vspace{1mm}
+		
+		{\centering
+			\begin{tikzpicture}[
+				scale=0.78,
+				>=Stealth,
+				vertex/.style={
+					circle,
+					draw=blue!60,
+					fill=blue!8,
+					minimum size=5mm,
+					inner sep=0pt
+				}
+				]
+				
+				\node[vertex] (a) at (0,0) {1};
+				\node[vertex] (b) at (1.3,0.65) {2};
+				\node[vertex] (c) at (1.3,-0.65) {3};
+				\node[vertex] (d) at (2.8,0) {4};
+				
+				\draw[dashed,gray!60] (a)--(c);
+				\draw[dashed,gray!60] (b)--(c);
+				\draw[dashed,gray!60] (a)--(d);
+				
+				\draw[->,blue!75,thick] (a)--(b);
+				\draw[->,blue!75,thick] (b)--(d);
+				\draw[->,blue!75,thick] (d)--(c);
+				
+			\end{tikzpicture}
+			\par}
+		
+		\vspace{1mm}
+		
+		枚举起点，逐步选择最低代价的未访问碎片。
+		
+		\textbf{时间复杂度：}$O(n^3)$
+		
+		% ---------- Beam Search ----------
+		\column{0.48\textwidth}
+		
+		\key{Beam Search}
+		
+		\vspace{1mm}
+		
+		{\centering
+			\begin{tikzpicture}[
+				scale=0.78,
+				keep/.style={
+					circle,
+					fill=blue!70,
+					minimum size=3.5mm,
+					inner sep=0pt
+				},
+				discard/.style={
+					circle,
+					fill=gray!35,
+					minimum size=3.5mm,
+					inner sep=0pt
+				}
+				]
+				
+				\node[keep] (r) at (1.5,1.3) {};
+				
+				\node[keep] (a) at (0.4,0.65) {};
+				\node[keep] (b) at (1.5,0.65) {};
+				\node[discard] (c) at (2.6,0.65) {};
+				
+				\node[keep] (d) at (0,0) {};
+				\node[discard] (e) at (0.8,0) {};
+				\node[keep] (f) at (1.5,0) {};
+				\node[discard] (g) at (2.3,0) {};
+				
+				\draw[blue!70,thick] (r)--(a) (r)--(b);
+				\draw[gray!50,dashed] (r)--(c);
+				
+				\draw[blue!70,thick] (a)--(d) (b)--(f);
+				\draw[gray!50,dashed] (a)--(e) (b)--(g);
+				
+			\end{tikzpicture}
+			\par}
+		
+		\vspace{1mm}
+		
+		逐层扩展，保留代价最低的 $B$ 条路径。
+		
+		\textbf{时间上界：}$O(Bn^3\log B)$
+		
+		\textbf{束宽：}$B=100$
+		
+	\end{columns}
+	
+	% ================ 分隔线 ================
+	\vspace{2mm}
+	{\color{gray!35}\hrule}
+	\vspace{2mm}
+	
+	% ================ 第二排 ================
+	\begin{columns}[T,onlytextwidth]
+		
+		% ---------- Local Search ----------
+		\column{0.48\textwidth}
+		
+		\key{Local Search}
+		
+		\vspace{1mm}
+		
+		{\centering
+			\begin{tikzpicture}[
+				scale=0.78,
+				>=Stealth,
+				piece/.style={
+					draw=blue!60,
+					fill=blue!8,
+					minimum width=6mm,
+					minimum height=4.5mm,
+					inner sep=1pt
+				},
+				moved/.style={
+					piece,
+					fill=orange!25,
+					draw=orange!85!black
+				}
+				]
+				
+				% 原排列
+				\node[piece] (u0) at (0,0.55) {1};
+				\node[moved] (u1) at (0.8,0.55) {4};
+				\node[piece] (u2) at (1.6,0.55) {2};
+				\node[piece] (u3) at (2.4,0.55) {3};
+				
+				% 插入后的排列
+				\node[piece] (v0) at (0,-0.55) {1};
+				\node[piece] (v1) at (0.8,-0.55) {2};
+				\node[piece] (v2) at (1.6,-0.55) {3};
+				\node[moved] (v3) at (2.4,-0.55) {4};
+				
+				\draw[->,thick,orange!85!black]
+				(u1.south) to[bend right=15] (v3.north);
+				
+				\node[font=\scriptsize] at (0.1,0)
+				{Insertion};
+				
+			\end{tikzpicture}
+			\par}
+		
+		\vspace{1mm}
+		
+		比较 Swap 与 Insertion 邻域，采用多起点最优改进。
+		
+		\textbf{时间复杂度：}$O(RTn^3)$
+		
+		{\scriptsize
+			$R$：启动次数；$T$：单次启动的最大扫描轮数。
+		}
+		
+		% ---------- Held-Karp DP ----------
+		\column{0.48\textwidth}
+		
+		\key{Held--Karp DP}
+		
+		\vspace{1mm}
+		
+		状态 $D(S,j)$：恰好访问集合 $S$、
+		以 $j$ 结尾的最小路径代价。
+		
+		{\scriptsize
+			\[
+			\begin{aligned}
+				D(S,j)
+				&=\min_{i\in S'}
+				\{D(S',i)+C_{ij}\},\\
+				S'&=S\setminus\{j\}.
+			\end{aligned}
+			\]
+			\[
+			D(\{j\},j)=0.
+			\]
+		}
+		
+		\textbf{时间复杂度：}$O(n^2 2^n)$
+		
+		保证全局最优。
+		
+	\end{columns}
+	
+\end{frame}
+
 
 \section{实现优化与实验设置}
 % Body 3/10
-\begin{frame}{实现与优化：控制搜索开销，建立统一验证}
-\small
-\begin{itemize}
-\setlength{\itemsep}{2mm}
-\item \key{NumPy 边界计算}：先转 float64，避免 uint8 差分溢出；对每对边界做数组运算，构造 $n\times n$ 代价矩阵。
-\item \key{搜索实现}：Beam 用位掩码、生成器与堆保留候选；DP 用连续数组存储状态和 int16 前驱。
-\item \key{局部搜索配置}：保留多个随机启动中的最低代价解。已有对照中，10 次启动的 DP 最优代价命中率：Insertion 为 32/40，Swap 为 12/40。
-\item \key{统一接口与正确性}：求解器仅接收 $C$ 和参数，真实顺序只用于评价；小规模 DP 对照穷举，检查合法排列、局部最优与固定种子复现。
-\end{itemize}
-\vspace{1mm}
-{\footnotesize 项目实现：切割、SSD、四个求解器、评价与双机记录。\\
-复用：Kodak 数据、NumPy/Pillow 数组与图像功能、Python 标准库。}
+
+% 项目实现流程与优化
+\begin{frame}{项目实现：统一求解流程与优化}
+	
+	\footnotesize
+	
+	% ================= 项目流程图 =================
+	{\centering
+		\begin{tikzpicture}[
+			>=Stealth,
+			process/.style={
+				draw=blue!60,
+				fill=blue!6,
+				rounded corners=2pt,
+				minimum width=2.65cm,
+				minimum height=0.65cm,
+				align=center,
+				inner sep=2pt
+			},
+			solver/.style={
+				draw=blue!60,
+				fill=blue!10,
+				rounded corners=2pt,
+				minimum width=2.05cm,
+				minimum height=0.6cm,
+				align=center,
+				inner sep=2pt
+			},
+			arrow/.style={
+				->,
+				thick,
+				gray!80
+			}
+			]
+			
+			% 第一层：数据与代价矩阵
+			\node[process] (raw) at (-3.5,0)
+			{Kodak 原图};
+			
+			\node[process] (shuffle) at (0,0)
+			{切割与置乱};
+			
+			\node[process] (ssd) at (3.5,0)
+			{SSD 代价矩阵};
+			
+			\draw[arrow] (raw)--(shuffle);
+			\draw[arrow] (shuffle)--(ssd);
+			
+			% 第二层：四种求解算法
+			\node[solver] (greedy) at (-3.6,-1.35)
+			{Greedy};
+			
+			\node[solver] (beam) at (-1.2,-1.35)
+			{Beam};
+			
+			\node[solver] (local) at (1.2,-1.35)
+			{Local};
+			
+			\node[solver] (dp) at (3.6,-1.35)
+			{DP};
+			
+			% 代价矩阵到四种算法
+			\coordinate (split) at (3.5,-0.65);
+			
+			\draw[thick,gray!80]
+			(ssd.south)--(split);
+			
+			\foreach \s in {greedy,beam,local,dp}{
+				\draw[arrow]
+				(split)-|(\s.north);
+			}
+			
+			% 第三层：统一评价
+			\node[process,minimum width=5cm]
+			(evaluate) at (0,-2.7)
+			{统一评价与双机复现};
+			
+			\coordinate (merge) at (0,-2.05);
+			
+			\foreach \s in {greedy,beam,local,dp}{
+				\draw[thick,gray!80]
+				(\s.south)|-(merge);
+			}
+			
+			\draw[arrow] (merge)--(evaluate.north);
+			
+		\end{tikzpicture}
+		\par}
+	
+	\vspace{2mm}
+	
+	% ================= 实现与验证 =================
+	\begin{columns}[T,onlytextwidth]
+		
+		\column{0.49\textwidth}
+		
+		\key{关键实现与优化}
+		
+		\begin{itemize}
+			\setlength{\itemsep}{1mm}
+			
+			\item SSD：NumPy 数组运算，
+			float64 避免差分溢出。
+			
+			\item Beam：位掩码、生成器
+			与堆筛选。
+			
+			\item DP：连续数组存储状态，
+			int16 存储前驱。
+			
+		\end{itemize}
+		
+		\column{0.49\textwidth}
+		
+		\key{正确性验证}
+		
+		\begin{itemize}
+			\setlength{\itemsep}{1mm}
+			
+			\item 小规模 DP 对照穷举。
+			
+			\item 合法排列与局部最优检查。
+			
+			\item 固定随机种子复现。
+			
+		\end{itemize}
+		
+	\end{columns}
+	
+	\vspace{1mm}
+	
+	{\color{gray!35}\hrule}
+	
+	\vspace{1.5mm}
+	
+	\key{统一接口：}
+	求解器仅接收代价矩阵 $C$ 与算法参数，
+	真实排列只用于评价。
+	
+	\vspace{1mm}
+	
+	{\scriptsize
+		自主实现：切割、SSD、四种求解器、评价与实验记录。\\
+		复用资源：Kodak、NumPy、Pillow、Python 标准库。
+	}
+	
 \end{frame}
+
+
+
+% Local Search 预实验与配置选择
+\begin{frame}{预实验：局部搜索的配置选择}
+	
+	\footnotesize
+	
+	比较邻域策略与随机启动次数，确定主实验配置。
+	
+	\vspace{2mm}
+	
+	\begin{columns}[T,onlytextwidth]
+		
+		% ================= 左栏：折线图 =================
+		\column{0.53\textwidth}
+		
+		\key{随机启动次数的影响}
+		
+		\vspace{1mm}
+		
+		{\centering
+			\begin{tikzpicture}
+				
+				\begin{axis}[
+					width=\linewidth,
+					height=4.5cm,
+					xlabel={随机启动次数},
+					ylabel={DP 最优命中率 (\%)},
+					xmin=0.7,
+					xmax=10.3,
+					ymin=0,
+					ymax=100,
+					xtick={1,2,3,4,5,6,7,8,9,10},
+					ytick={0,20,40,60,80,100},
+					tick label style={font=\tiny},
+					label style={font=\scriptsize},
+					legend style={
+						font=\scriptsize,
+						at={(0.5,-0.40)},
+						anchor=north,
+						legend columns=2,
+						draw=none,
+						fill=none
+					},
+					grid=major,
+					grid style={gray!20},
+					axis line style={gray!70}
+					]
+					
+					
+					% Insertion
+					\addplot[
+					blue!70!black,
+					thick,
+					mark=*,
+					mark size=1.7pt
+					]
+					coordinates {
+						(1,37.5)
+						(2,52.5)
+						(3,62.5)
+						(4,65.0)
+						(5,70.0)
+						(6,70.0)
+						(7,72.5)
+						(8,77.5)
+						(9,77.5)
+						(10,80.0)
+					};
+					
+					\addlegendentry{Insertion}
+					
+					% Swap
+					\addplot[
+					orange!85!black,
+					thick,
+					dashed,
+					mark=square*,
+					mark size=1.7pt
+					]
+					coordinates {
+						(1,12.5)
+						(2,17.5)
+						(3,22.5)
+						(4,25.0)
+						(5,25.0)
+						(6,25.0)
+						(7,25.0)
+						(8,27.5)
+						(9,30.0)
+						(10,30.0)
+					};
+					
+					\addlegendentry{Swap}
+					
+				\end{axis}
+			\end{tikzpicture}
+			\par}
+		
+		% ================= 右栏：实验结果 =================
+		\column{0.44\textwidth}
+		
+		\key{10 次启动后的比较}
+		
+		\vspace{2mm}
+		
+		{\centering
+			\setlength{\tabcolsep}{3pt}
+			\renewcommand{\arraystretch}{1.25}
+			
+			\begin{tabular}{lcc}
+				\toprule
+				评价指标
+				& \textcolor{blue!70!black}{Insertion}
+				& \textcolor{orange!85!black}{Swap} \\
+				\midrule
+				最优命中率
+				& \textbf{80\%}
+				& 30\% \\
+				平均 Gap
+				& \textbf{4.99\%}
+				& 87.09\% \\
+				\bottomrule
+			\end{tabular}
+			\par}
+		
+		\vspace{3mm}
+		
+		\key{实验发现}
+		
+		\begin{itemize}
+			\setlength{\itemsep}{1mm}
+			
+			\item Insertion 保留其余碎片的相对顺序，
+			更适合修复碎片错位。
+			
+			\item 多次随机启动有助于摆脱局部最优。
+		\end{itemize}
+		
+		\vspace{1mm}
+		
+		{\scriptsize
+			DP 基准：40 个实例，\\
+			$n\in\{6,8,12,16\}$。
+		}
+		
+	\end{columns}
+	
+	\vspace{2mm}
+	
+	{\color{gray!35}\hrule}
+	
+	\vspace{2mm}
+	
+	{\centering
+		\key{主实验配置：}
+		\textbf{Insertion 邻域最优改进 + 10 次随机启动}
+		\par}
+	
+\end{frame}
+
+
+
 
 % Body 4/10
 \begin{frame}{实验设置：同一输入、同一配置、双机复现}
@@ -134,45 +721,139 @@ Pillow & 10.2.0 & 13.0.0\\
 \end{flushleft}
 \end{frame}
 
-% Body 6/10: directly reuse archived analysis figures.
-\begin{frame}{SSD 代价与最优性差距：同规模比较搜索质量}
-\begin{columns}[T,onlytextwidth]
-\column{.49\textwidth}\centering
-{\footnotesize 平均总 SSD（百万）}\par
-\includegraphics[width=\linewidth]{\analysisfig{03_mean_ssd_cost.png}}
-\column{.49\textwidth}\centering
-{\footnotesize 相对 DP 的平均差距（\%）}\par
-\includegraphics[width=\linewidth]{\analysisfig{04_gap_to_dp.png}}
-\end{columns}
-\vspace{2mm}
-\small
-\begin{itemize}
-\setlength{\itemsep}{2mm}
-\item \key{同一规模下}，Greedy、Beam 的平均 SSD 均不高于 Local；$n=32$ 时分别约为 1368 万、1445 万、1941 万。
-\item \key{$n\le16$ 的 40 例}，Greedy、Beam 相对 DP 差距均为 0；Local 在 $n=12,16$ 时平均差距为 3.31\%、16.63\%。
-\item SSD 含 $n-1$ 条边，随规模增大而上升，不能据跨规模绝对值判断算法优劣；$n>16$ 无 DP 最优性验证。
-\end{itemize}
-\vspace{1mm}
+
+% Body 6/10
+\begin{frame}{SSD 代价与最优性差距：搜索质量比较}
+	
+	\small
+	
+	\begin{columns}[T,onlytextwidth]
+		
+		\column{.49\textwidth}
+		\centering
+		
+		{\footnotesize 平均总 SSD（百万）}\par
+		
+		\includegraphics[width=\linewidth]
+		{\analysisfig{03_mean_ssd_cost.png}}
+		
+		\column{.49\textwidth}
+		\centering
+		
+		{\footnotesize 相对 DP 的平均差距（\%）}\par
+		
+		\includegraphics[width=\linewidth]
+		{\analysisfig{04_gap_to_dp.png}}
+		
+	\end{columns}
+	
+	\vspace{2mm}
+	
+	\begin{itemize}
+		\setlength{\itemsep}{1.5mm}
+		
+		\item \key{同规模比较：}
+		Greedy、Beam 的平均 SSD 均不高于 Local。
+		$n=32$ 时分别约为 1368 万、1445 万和 1941 万。
+		
+		\item \key{全局最优性：}
+		$n\leq16$ 的 40 个实例中，
+		Greedy、Beam 均达到 DP 最优代价；
+		Local 在 $n=12,16$ 时的平均 Gap
+		分别为 3.31\%、16.63\%。
+		
+		\item \key{比较限制：}
+		SSD 包含 $n-1$ 条边，不宜跨规模直接比较绝对值；
+		$n>16$ 时无 DP 最优性验证。
+		
+	\end{itemize}
+	
 \end{frame}
 
+
+
+
 % Body 7/10
-\begin{frame}{SSD 最优性：目标函数仍会偏离真实排列}
-\small
-Greedy、Beam 在 40 个小规模实例上均达到 DP 最优代价。\\
-Local 的平均相对差距在 $n=12,16$ 时为 3.31\%、16.63\%。
-\vspace{3mm}
-\begin{columns}[T,onlytextwidth]
-\column{.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/example_truth.png}\\[-1mm]
-{\footnotesize 真实顺序：$1,2,3,4,5,6,7,8$\\SSD = \TruthCost}
-\column{.48\textwidth}\centering
-\includegraphics[width=\linewidth]{figures/ssd_optimum.png}\\[-1mm]
-{\footnotesize DP 顺序：$\ExampleOrder$\\SSD = \OptCost}
-\end{columns}
-\vspace{3mm}
-\key{示例中，错误排列的 SSD 低于真实排列。}\\
-只比较边界颜色，可能把首尾等相似区域误接。继续增强搜索也无法消除当前代价函数的偏差。
+\begin{frame}{模型局限：SSD 最优不等于真实排列恢复}
+	
+	\small
+	
+	% ================= 实例对比 =================
+	\begin{columns}[T,onlytextwidth]
+		
+		% ---------- 真实排列 ----------
+		\column{.48\textwidth}
+		\centering
+		
+		\key{真实排列}
+		
+		\vspace{1mm}
+		
+		\includegraphics[
+		width=\linewidth,
+		height=3.1cm,
+		keepaspectratio
+		]{figures/example_truth.png}
+		
+		\vspace{0.5mm}
+		
+		{\footnotesize
+			真实顺序：$1,2,3,4,5,6,7,8$\\
+			$C_{\mathrm{true}}=\TruthCost$
+		}
+		
+		% ---------- DP 最优排列 ----------
+		\column{.48\textwidth}
+		\centering
+		
+		\key{DP 全局最优排列}
+		
+		\vspace{1mm}
+		
+		\includegraphics[
+		width=\linewidth,
+		height=3.1cm,
+		keepaspectratio
+		]{figures/ssd_optimum.png}
+		
+		\vspace{0.5mm}
+		
+		{\footnotesize
+			DP 顺序：$\ExampleOrder$\\
+			$C_{\mathrm{DP}}=\OptCost$
+		}
+		
+	\end{columns}
+	
+	\vspace{2mm}
+	
+	% ================= 核心现象 =================
+	{\centering
+		$\boxed{C_{\mathrm{DP}}<C_{\mathrm{true}}}$
+		
+		\vspace{1mm}
+		
+		\key{错误排列反而具有更低的 SSD 代价。}
+		\par}
+	
+	\vspace{2mm}
+	
+	{\color{gray!35}\hrule}
+	
+	\vspace{1.5mm}
+	
+	\key{原因分析：}
+	SSD 仅衡量局部边界颜色差异，
+	可能误接实际不相邻的区域。
+	
+	\vspace{1mm}
+	
+	\key{改进方向：}
+	改善匹配代价函数，而非仅增强搜索算法。
+	
 \end{frame}
+
+
 
 % Body 8/10
 \begin{frame}{计算开销：DP 随规模快速增长}
