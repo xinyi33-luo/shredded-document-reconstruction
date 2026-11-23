@@ -1,0 +1,23 @@
+{
+  "paired_records_checked": 220,
+  "quality_groups_checked": 22,
+  "performance_groups_checked": 44,
+  "example": {
+    "image": "kodim01",
+    "n": 8,
+    "true_ssd": 2760003.0,
+    "optimal_ssd": 2134953.0,
+    "predicted_original_ids_1based": [
+      8,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "quality_population": "computer_A only; computer_B is a reproducibility check",
+  "timing": "one solve per instance; means across ten different images; no warmup"
+}

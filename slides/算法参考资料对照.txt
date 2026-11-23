@@ -1,0 +1,69 @@
+算法参考资料与项目代码对照
+核对日期：2026-11-23
+
+引用性质
+当前 src/ 与实验版本 d82ba7f37ab2165a2a460ecb548d898a8034c963 无差异。
+仓库代码、文档和所查提交未给出新增外部仓库的复制或改编记录。
+因此，以下外部代码是本次为解释实现查找的“对照资料”，不能据相似性
+断言它们是开发时实际使用的来源。如果开发者确有参考来源，应以真实记录补充。
+上版三条宽泛背景文献已从 slides 的 [3]—[5] 替换为具体源码资料。
+
+1. Greedy：最近未访问节点选择
+项目位置：src/greedy.py，solve（第 19 行起）。
+外部实现：NetworkX，greedy_tsp。
+https://networkx.org/documentation/stable/_modules/networkx/algorithms/approximation/traveling_salesman.html#greedy_tsp
+GitHub：
+https://github.com/networkx/networkx/blob/main/networkx/algorithms/approximation/traveling_salesman.py
+对应：维护未访问节点；每次从当前节点选择连接代价最低者，追加到路径。
+差异：外部函数一次给定一个起点，最终连接回起点；本项目枚举 n 个起点，
+比较开放路径总成本，不加闭环边。项目用 NumPy 访问掩码和 argmin，
+外部用节点集合与 min；同价处理不应假定相同。
+评价：最近邻核心循环高度对应，完整求解器不是同一实现。
+
+2. Beam：逐层扩展并限制候选数
+项目位置：src/beam_search.py，solve（第 22 行起）。
+外部实现：Christopher MacLellan，Py Search，beam_search。
+https://github.com/cmaclell/py_search/blob/master/py_search/informed.py
+https://py-search.readthedocs.io/en/latest/py_search.html
+对应：每一轮扩展一层候选，只让评分最好的 B 个节点参与下一层扩展。
+差异：外部是通用 Problem/Node 框架，单初始节点、可选择 graph=False
+关闭重复状态处理；本项目全起点初始化，路径及访问位掩码为状态，不合并状态，
+评分就是累计 SSD，无额外启发项，固定扩展到长度 n。
+外部使用优先队列；本项目用生成器与 heapq.nsmallest 保留 B 条路径。
+评价：层级束搜索机制对应，全起点设置、状态和容器实现不同。
+直接调用的库资料（辅助）：
+https://docs.python.org/3/library/heapq.html#heapq.nsmallest
+
+3. Local Search：Swap/Insertion 邻域
+项目位置：src/local_search.py，generate_neighbors（第 34 行起）、
+local_search（第 71 行起）、multi_start_local_search（第 124 行起）。
+外部实现：Fillipe Goulart 等，python-tsp。
+https://github.com/fillipe-gsm/python-tsp/blob/master/python_tsp/heuristics/perturbation_schemes.py
+ps2_gen：交换两个元素，对应项目 swap 分支。
+ps3_gen：复制排列、pop(i)、insert(j, node)，对应项目 insertion 分支。
+差异：外部生成器不动第 0 个节点，随机遍历候选位置；项目允许所有位置，
+固定顺序枚举。项目主实验使用 insertion，swap 用于补充比较。
+外部局部搜索主循环：
+https://github.com/fillipe-gsm/python-tsp/blob/master/python_tsp/heuristics/local_search.py
+该循环找到第一个改进邻居就接受；本项目扫描全部邻居再接受最优改进，
+并从 10 个随机排列分别启动。外部默认 two_opt 也不是项目使用的 Insertion。
+评价：ps2/ps3 邻域操作高度对应，外部整个求解器不与项目等同。
+
+4. Held–Karp DP：子集状态与最优转移
+项目位置：src/held_karp.py，held_karp（第 21 行起）。
+理论资料（slides 保留的 [2]）：
+Held, M., Karp, R. M. (1962). A Dynamic Programming Approach to Sequencing Problems.
+https://doi.org/10.1137/0110015
+对应：对子集及端点保存最优代价，通过扩展/删去一个节点递推并恢复排列。
+本项目：位掩码、自底向上数组 DP、parent 回溯；所有单点状态为 0，
+最后在全部终点中取最小值，求任意起终点的有向开放路径。
+可选源码对照（未额外挤入 slides）：
+https://github.com/fillipe-gsm/python-tsp/blob/master/python_tsp/exact/dynamic_programming.py
+该实现是递归加 lru_cache，固定起点 0，基例包含返回 0 的成本。
+二者共享子集 DP 原理，但状态组织、边界条件和代码结构不同。
+
+5. 项目实际实现记录（slides 的 [6]）
+https://github.com/xinyi33-luo/shredded-document-reconstruction/tree/d82ba7f37ab2165a2a460ecb548d898a8034c963/src
+四个文件：greedy.py、beam_search.py、local_search.py、held_karp.py。
+这是解释实验究竟运行了什么的准确入口。外部 main/master 链接可能变化，
+本说明描述本次访问的代码；引用日期为 2026-11-23。

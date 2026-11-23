@@ -1,0 +1,13 @@
+# XeLaTeX intermediates; final presentation is ../slides.pdf
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz
+*.synctex(busy)
+*.fls
+*.fdb_latexmk
+*.xdv
+/slides.pdf

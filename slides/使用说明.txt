@@ -1,0 +1,70 @@
+汇报材料
+
+slides.pdf 位于项目根目录，封面 + 目录 + 10 页正文，共 12 页。
+slides/slides.tex 为可编辑源文件，沿用提供的 4:3 默认 Beamer 模板及 2026-11-25 日期。
+汇报人沿用 slides.tex 中的 \author 设置。
+
+正文内容
+1. 问题背景与任务范围
+2. SSD 路径模型及四个算法
+3. 实现优化、复用范围和正确性验证
+4. 数据、参数、软硬件与计量口径
+5. 相邻准确率与完全恢复率
+6. SSD 总代价与相对 DP 的最优性差距（新增）
+7. DP 最优性及实际错误重构示例
+8. 两机求解时间
+9. 两机峰值内存随规模变化（新增）
+10. 局限、后续改进及参考资料
+
+图表来源
+新增页面直接引用 results/final_benchmark/analysis/figures 中的原始 PNG：
+03_mean_ssd_cost.png、04_gap_to_dp.png、06_peak_memory.png，没有重新绘制。
+01、02 的指标已合并展示于 figures/quality.pdf；05 的指标展示于 figures/time.pdf。
+这两份 PDF 由 make_figures.py 从同一批存档数据绘制，配色已与原始 PNG 一致。
+因此六张分析图的指标均已覆盖。完整项目内编译可直接解析原图相对路径。
+
+VS Code 编译
+用 VS Code 打开项目根目录，打开 slides/slides.tex，使用 LaTeX Workshop 的 Build。
+已配置默认使用 latexmk (xelatex)，源文件首行也指定同名构建配方。
+latexmk 会按需多轮编译以更新目录和页码。不要选择 pdflatex，
+它不支持本模板的 ctex/Fandol 字体配置。
+编辑器编译后的 PDF 位于 slides/slides.pdf；提交前复制到项目根目录 slides.pdf。
+.vscode/settings.json 是本机项目设置，遵循仓库现有规则不纳入 Git；
+源文件中的配方指令随 slides.tex 保存，匹配 LaTeX Workshop 内置配方。
+
+命令行重新编译（从项目根目录执行 PowerShell）
+  Push-Location slides
+  xelatex -interaction=nonstopmode -halt-on-error slides.tex
+  xelatex -interaction=nonstopmode -halt-on-error slides.tex
+  Pop-Location
+  Copy-Item slides/slides.pdf slides.pdf -Force
+需要 XeLaTeX、Beamer、ctex/Fandol，TeX Live 已包含相关包。
+插图位于 slides/figures 及 results/final_benchmark/analysis/figures，
+保留项目目录结构即可编译，无需下载原始数据或安装 Python 绘图库。
+
+重建图表与核验数据（可选）
+  python slides/make_figures.py
+需要 NumPy、Pillow、Matplotlib，以及本项目现有 Kodak processed 数据。
+脚本从存档 JSON 复核 220 对跨机记录、22 组质量汇总及 44 组性能汇总，
+再根据 CSV 绘图，按存档排列生成重构示例；不重新运行或覆盖基准实验。
+核验摘要：slides/data_check.json。
+
+数据及解释
+- 主实验来源为 results/final_benchmark/，不混入早期 benchmark。
+- 质量统计仅用电脑 A；电脑 B 用于复现验证和独立的性能展示。
+- 重启配置依据 results/restart_analysis/restart_summary.csv，属于已有补充实验。
+- 两机不同软件版本与硬件不能用于隔离 CPU 的因果效应。
+- 当前每例单次计时，无预热与重复计时；没有将跨图片标准差称作重复计时误差。
+- 10 次随机启动属于一次 Local 求解内部操作，不等于多求解种子的统计实验。
+- 本次未补跑主实验，也未改变算法或原始实验结果。
+
+参考链接
+https://r0k.us/graphics/kodak/
+https://doi.org/10.1137/0110015
+https://numpy.org/doc/stable/
+https://docs.python.org/3/library/heapq.html
+https://github.com/xinyi33-luo/shredded-document-reconstruction
+
+本次制作使用 Codex 协助整理内容、生成可复现图表与 LaTeX，
+通过原始 JSON 对照、已有 DP/Local 正确性测试和逐页 PDF 渲染检查验证。
+该说明仅覆盖 slides 制作，不替代课程要求的整个项目 AI 使用声明。
