@@ -1,0 +1,7 @@
+image,n,loss,algorithm,data_seed,solver_seed,order_source,order,correct_order,adjacency_accuracy,exact_reconstruction,total_cost,truth_cost_same_loss,adjacency_delta_vs_ssd,matrix_ms,solve_ms
+kodim01,8,ssd,src.greedy:solve,42,42,results/final_benchmark/computer_B/greedy/kodim01_n8.json,"[3, 7, 5, 2, 0, 1, 6, 4]","[7, 5, 2, 0, 1, 6, 4, 3]",0.8571428571428571,False,2134953.0,2760003.0,0.0,1.8395999995846068,
+kodim01,8,gradient_ssd,src.greedy:solve,42,42,computed,"[3, 7, 5, 2, 0, 1, 6, 4]","[7, 5, 2, 0, 1, 6, 4, 3]",0.8571428571428571,False,2428461.125,3145263.625,0.0,1.8802000013238285,0.6037000002834247
+kodim01,8,gradient_huber,src.greedy:solve,42,42,computed,"[3, 7, 5, 2, 0, 1, 6, 4]","[7, 5, 2, 0, 1, 6, 4, 3]",0.8571428571428571,False,1995736.25,2538000.625,0.0,1.8307000009372132,0.2513999988877913
+kodim07,8,ssd,src.greedy:solve,42,42,results/final_benchmark/computer_B/greedy/kodim07_n8.json,"[3, 7, 5, 2, 0, 1, 6, 4]","[7, 5, 2, 0, 1, 6, 4, 3]",0.8571428571428571,False,761283.0,1168872.0,0.0,0.8403000010730466,
+kodim07,8,gradient_ssd,src.greedy:solve,42,42,computed,"[3, 7, 5, 2, 0, 1, 6, 4]","[7, 5, 2, 0, 1, 6, 4, 3]",0.8571428571428571,False,676475.375,1021980.125,0.0,1.019799999994575,0.5581999994319631
+kodim07,8,gradient_huber,src.greedy:solve,42,42,computed,"[3, 7, 5, 2, 0, 1, 6, 4]","[7, 5, 2, 0, 1, 6, 4, 3]",0.8571428571428571,False,610503.375,911902.375,0.0,3.661699998701806,0.8397000001423294

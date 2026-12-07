@@ -1,0 +1,4 @@
+loss,n,instances,exact_count,mean_adjacency_accuracy,exact_reconstruction_rate,mean_adjacency_delta_vs_ssd,improved,tied,regressed,median_matrix_ms,median_solve_ms
+ssd,8,2,0,0.8571428571428571,0.0,0.0,0,2,0,1.3399500003288267,
+gradient_ssd,8,2,0,0.8571428571428571,0.0,0.0,0,2,0,1.4500000006592018,0.5809499998576939
+gradient_huber,8,2,0,0.8571428571428571,0.0,0.0,0,2,0,2.7461999998195097,0.5455499995150603

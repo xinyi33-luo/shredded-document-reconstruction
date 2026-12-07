@@ -1,0 +1,47 @@
+{
+  "phase": "formal",
+  "images": [
+    "kodim01",
+    "kodim02",
+    "kodim05",
+    "kodim07",
+    "kodim08",
+    "kodim13",
+    "kodim14",
+    "kodim16",
+    "kodim20",
+    "kodim21"
+  ],
+  "sizes": [
+    8,
+    16,
+    32
+  ],
+  "rows": 90,
+  "data_seed": 42,
+  "solver_seed": 42,
+  "gradient_weight": 0.5,
+  "huber_delta": 16.0,
+  "historical_commit": "d82ba7f37ab2165a2a460ecb548d898a8034c963",
+  "historical_manifest": "results/final_benchmark/computer_B/run_manifest.json",
+  "experiment_s_excluding_artifacts": 2.751272400000744,
+  "cases": [
+    {
+      "file": "case_success_kodim20_n8.png",
+      "image": "kodim20",
+      "n": 8,
+      "selected_loss": "gradient_ssd"
+    },
+    {
+      "file": "case_failure_kodim01_n8.png",
+      "image": "kodim01",
+      "n": 8,
+      "selected_loss": "gradient_ssd"
+    }
+  ],
+  "python": "3.11.7",
+  "numpy": "1.26.4",
+  "pillow": "10.2.0",
+  "matplotlib": "3.8.0",
+  "platform": "Windows-10-10.0.26300-SP0"
+}

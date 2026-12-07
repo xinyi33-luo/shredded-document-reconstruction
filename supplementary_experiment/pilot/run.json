@@ -1,0 +1,24 @@
+{
+  "phase": "pilot",
+  "images": [
+    "kodim01",
+    "kodim07"
+  ],
+  "sizes": [
+    8
+  ],
+  "rows": 6,
+  "data_seed": 42,
+  "solver_seed": 42,
+  "gradient_weight": 0.5,
+  "huber_delta": 16.0,
+  "historical_commit": "d82ba7f37ab2165a2a460ecb548d898a8034c963",
+  "historical_manifest": "results/final_benchmark/computer_B/run_manifest.json",
+  "experiment_s_excluding_artifacts": 0.1483406000006653,
+  "cases": [],
+  "python": "3.11.7",
+  "numpy": "1.26.4",
+  "pillow": "10.2.0",
+  "matplotlib": "3.8.0",
+  "platform": "Windows-10-10.0.26300-SP0"
+}
