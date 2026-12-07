@@ -1,0 +1,527 @@
+{
+  "pages": {
+    "jiaxu": {
+      "source_file": "jiaxu.jpg",
+      "source_sha256": "5adc12be07a8ebba653f7aaf1aae4898300d79854d4a221ef41f1b4781e7de96",
+      "normalized_width": 416,
+      "normalized_height": 753,
+      "damage": {
+        "8": [
+          {
+            "original_strip": 2,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.5261496414132498
+            ]
+          },
+          {
+            "original_strip": 4,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.4166703328551945
+            ]
+          }
+        ],
+        "16": [
+          {
+            "original_strip": 1,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.5374114253208799
+            ]
+          },
+          {
+            "original_strip": 4,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.7782582162132414
+            ]
+          },
+          {
+            "original_strip": 10,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.6625358548466871
+            ]
+          },
+          {
+            "original_strip": 15,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.9,
+              0.7078543157900326
+            ]
+          }
+        ],
+        "32": [
+          {
+            "original_strip": 8,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.6485663086094375
+            ]
+          },
+          {
+            "original_strip": 10,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.5747659765470929
+            ]
+          },
+          {
+            "original_strip": 12,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.7336776262838602
+            ]
+          },
+          {
+            "original_strip": 18,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.45875269145812364
+            ]
+          },
+          {
+            "original_strip": 23,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.9,
+              0.6689818726892751
+            ]
+          },
+          {
+            "original_strip": 24,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.23928675411108036
+            ]
+          },
+          {
+            "original_strip": 27,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.7367324814924443
+            ]
+          },
+          {
+            "original_strip": 29,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.32541556018470347
+            ]
+          }
+        ]
+      }
+    },
+    "bencao": {
+      "source_file": "bencao.png",
+      "source_sha256": "75951ced67fd60bf81cd7987eeb2cb0a0774e01495c561e34cc5f292f67de974",
+      "normalized_width": 416,
+      "normalized_height": 243,
+      "damage": {
+        "8": [
+          {
+            "original_strip": 2,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.5261496414132498
+            ]
+          },
+          {
+            "original_strip": 4,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.4166703328551945
+            ]
+          }
+        ],
+        "16": [
+          {
+            "original_strip": 1,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.5374114253208799
+            ]
+          },
+          {
+            "original_strip": 4,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.7782582162132414
+            ]
+          },
+          {
+            "original_strip": 10,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.6625358548466871
+            ]
+          },
+          {
+            "original_strip": 15,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.9,
+              0.7078543157900326
+            ]
+          }
+        ],
+        "32": [
+          {
+            "original_strip": 8,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.6485663086094375
+            ]
+          },
+          {
+            "original_strip": 10,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.5747659765470929
+            ]
+          },
+          {
+            "original_strip": 12,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.7336776262838602
+            ]
+          },
+          {
+            "original_strip": 18,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.45875269145812364
+            ]
+          },
+          {
+            "original_strip": 23,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.9,
+              0.6689818726892751
+            ]
+          },
+          {
+            "original_strip": 24,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.23928675411108036
+            ]
+          },
+          {
+            "original_strip": 27,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.7367324814924443
+            ]
+          },
+          {
+            "original_strip": 29,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.32541556018470347
+            ]
+          }
+        ]
+      }
+    },
+    "chengjia": {
+      "source_file": "chengjia.png",
+      "source_sha256": "dab406351d8cccc94f2158f57dda3bf20023f094b26edbe2d64c36a31f1267a1",
+      "normalized_width": 480,
+      "normalized_height": 730,
+      "damage": {
+        "8": [
+          {
+            "original_strip": 2,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.5261496414132498
+            ]
+          },
+          {
+            "original_strip": 4,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.4166703328551945
+            ]
+          }
+        ],
+        "16": [
+          {
+            "original_strip": 1,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.5374114253208799
+            ]
+          },
+          {
+            "original_strip": 4,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.7782582162132414
+            ]
+          },
+          {
+            "original_strip": 10,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.6625358548466871
+            ]
+          },
+          {
+            "original_strip": 15,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.9,
+              0.7078543157900326
+            ]
+          }
+        ],
+        "32": [
+          {
+            "original_strip": 8,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.6485663086094375
+            ]
+          },
+          {
+            "original_strip": 10,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.5747659765470929
+            ]
+          },
+          {
+            "original_strip": 12,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.7336776262838602
+            ]
+          },
+          {
+            "original_strip": 18,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.45875269145812364
+            ]
+          },
+          {
+            "original_strip": 23,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.9,
+              0.6689818726892751
+            ]
+          },
+          {
+            "original_strip": 24,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.23928675411108036
+            ]
+          },
+          {
+            "original_strip": 27,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.7367324814924443
+            ]
+          },
+          {
+            "original_strip": 29,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.32541556018470347
+            ]
+          }
+        ]
+      }
+    },
+    "diamond": {
+      "source_file": "diamond.jpg",
+      "source_sha256": "cf7d1ada6833723f207c761450b732314344cde8b45a164ba399578859ecad21",
+      "normalized_width": 768,
+      "normalized_height": 462,
+      "damage": {
+        "8": [
+          {
+            "original_strip": 2,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.5261496414132498
+            ]
+          },
+          {
+            "original_strip": 4,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.4166703328551945
+            ]
+          }
+        ],
+        "16": [
+          {
+            "original_strip": 1,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.5374114253208799
+            ]
+          },
+          {
+            "original_strip": 4,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.7782582162132414
+            ]
+          },
+          {
+            "original_strip": 10,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.6625358548466871
+            ]
+          },
+          {
+            "original_strip": 15,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.9,
+              0.7078543157900326
+            ]
+          }
+        ],
+        "32": [
+          {
+            "original_strip": 8,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.6485663086094375
+            ]
+          },
+          {
+            "original_strip": 10,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.1,
+              0.5747659765470929
+            ]
+          },
+          {
+            "original_strip": 12,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.7336776262838602
+            ]
+          },
+          {
+            "original_strip": 18,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.45875269145812364
+            ]
+          },
+          {
+            "original_strip": 23,
+            "brightness_shift": -12,
+            "stain_center_xy": [
+              0.9,
+              0.6689818726892751
+            ]
+          },
+          {
+            "original_strip": 24,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.23928675411108036
+            ]
+          },
+          {
+            "original_strip": 27,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.9,
+              0.7367324814924443
+            ]
+          },
+          {
+            "original_strip": 29,
+            "brightness_shift": 12,
+            "stain_center_xy": [
+              0.1,
+              0.32541556018470347
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "sizes": [
+    8,
+    16,
+    32
+  ],
+  "shuffle_seed": 42,
+  "damage_seed": 2026,
+  "brightness_shift_magnitude": 12,
+  "stain_depth_rgb": [
+    16,
+    24,
+    32
+  ],
+  "stain_radii_xy": [
+    0.65,
+    0.16
+  ],
+  "numpy": "1.26.4",
+  "pillow": "10.2.0"
+}

@@ -1,0 +1,51 @@
+{
+  "algorithm": "src.greedy:solve",
+  "rows": 72,
+  "cases": [
+    {
+      "file": "case_success_diamond_damaged_n16.jpg",
+      "page": "diamond",
+      "n": 16,
+      "condition": "damaged",
+      "selected_loss": "ssd"
+    },
+    {
+      "file": "case_failure_diamond_damaged_n32.jpg",
+      "page": "diamond",
+      "n": 32,
+      "condition": "damaged",
+      "selected_loss": "ssd"
+    },
+    {
+      "file": "case_changed_jiaxu_damaged_n32.jpg",
+      "page": "jiaxu",
+      "n": 32,
+      "condition": "damaged",
+      "selected_loss": "gradient_ssd"
+    }
+  ],
+  "sizes": [
+    8,
+    16,
+    32
+  ],
+  "pages": [
+    "jiaxu",
+    "bencao",
+    "chengjia",
+    "diamond"
+  ],
+  "conditions": [
+    "clean",
+    "damaged"
+  ],
+  "shuffle_seed": 42,
+  "solver_seed": 42,
+  "repeats": 3,
+  "gradient_weight": 0.5,
+  "huber_delta": 16.0,
+  "python": "3.11.7",
+  "numpy": "1.26.4",
+  "matplotlib": "3.8.0",
+  "platform": "Windows-10-10.0.26300-SP0"
+}
