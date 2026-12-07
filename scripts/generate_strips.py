@@ -13,6 +13,21 @@ INPUT_DIR = PROJECT_ROOT / "data" / "raw" / "kodak"
 OUTPUT_DIR = PROJECT_ROOT / "data" / "processed"
 
 
+def split_and_shuffle(image, n_strips, seed=42):
+    """Return shuffled equal-width strip views and their original indices."""
+    width = image.shape[1]
+    if n_strips < 2:
+        raise ValueError("纸条数量必须至少为 2")
+    if width % n_strips != 0:
+        raise ValueError(
+            f"图片宽度 {width} 不能被 {n_strips} 整除，"
+            "无法进行无损等宽切割。"
+        )
+    strips = np.split(image, n_strips, axis=1)
+    permutation = np.random.default_rng(seed).permutation(n_strips).tolist()
+    return [strips[i] for i in permutation], permutation
+
+
 def generate_strips(image_path, n_strips, seed=42):
     """
     将一张图片切成等宽竖条，随机打乱并保存。
@@ -33,31 +48,10 @@ def generate_strips(image_path, n_strips, seed=42):
 
     height, width, channels = image.shape
 
-    if n_strips < 2:
-        raise ValueError("纸条数量必须至少为 2")
-
-    if width % n_strips != 0:
-        raise ValueError(
-            f"图片宽度 {width} 不能被 {n_strips} 整除，"
-            "无法进行无损等宽切割。"
-        )
-
-    strip_width = width // n_strips
-
-    # 2. 按原始顺序切割
-    strips = [
-        image[:, i * strip_width:(i + 1) * strip_width, :].copy()
-        for i in range(n_strips)
-    ]
-
-    # 3. 随机打乱
-    rng = np.random.default_rng(seed)
-
     # permutation[j] 表示打乱后位置 j
     # 放的是原始编号为多少的纸条
-    permutation = rng.permutation(n_strips).tolist()
-
-    shuffled_strips = [strips[i] for i in permutation]
+    shuffled_strips, permutation = split_and_shuffle(image, n_strips, seed)
+    strip_width = width // n_strips
 
     # 4. 计算正确的恢复顺序
     # correct_order[k] 表示原始第 k 条纸条
