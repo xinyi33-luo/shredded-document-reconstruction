@@ -1,0 +1,12 @@
+{
+  "source": "chengjia.png",
+  "source_sha256": "dab406351d8cccc94f2158f57dda3bf20023f094b26edbe2d64c36a31f1267a1",
+  "method": "warped_voronoi",
+  "requested_pieces": 8,
+  "actual_pieces": 8,
+  "seed": 42,
+  "roughness": 0.12,
+  "rotations": "quarter",
+  "max_size": 256,
+  "verified_lossless_partition": true
+}

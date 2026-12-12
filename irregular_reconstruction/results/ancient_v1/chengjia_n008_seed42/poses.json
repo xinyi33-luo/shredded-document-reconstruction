@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "coordinate_convention": "pixel centers, x right, y down; local_to_world",
+  "poses": {
+    "piece_005": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "piece_006": [
+      [
+        0,
+        1,
+        -13
+      ],
+      [
+        -1,
+        0,
+        85
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "piece_002": [
+      [
+        1,
+        0,
+        -13
+      ],
+      [
+        0,
+        1,
+        85
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "piece_000": [
+      [
+        -1,
+        0,
+        -14
+      ],
+      [
+        0,
+        -1,
+        107
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "piece_007": [
+      [
+        0,
+        1,
+        78
+      ],
+      [
+        -1,
+        0,
+        57
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "piece_001": [
+      [
+        -1,
+        0,
+        155
+      ],
+      [
+        0,
+        -1,
+        -1
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "piece_003": [
+      [
+        0,
+        1,
+        -128
+      ],
+      [
+        -1,
+        0,
+        201
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "piece_004": [
+      [
+        1,
+        0,
+        -94
+      ],
+      [
+        0,
+        1,
+        123
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "status": "complete",
+  "anchor": "piece_005",
+  "placed_count": 8,
+  "total_count": 8,
+  "unplaced": [],
+  "objective": 818.4165921332053,
+  "note": "complete means all pieces placed; correctness requires separate evaluation"
+}

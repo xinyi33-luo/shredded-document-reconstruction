@@ -1,0 +1,24 @@
+{
+  "pages": [
+    "jiaxu.jpg",
+    "bencao.png",
+    "chengjia.png",
+    "diamond.jpg"
+  ],
+  "pieces": [
+    8
+  ],
+  "seeds": [
+    42
+  ],
+  "max_size": 256,
+  "roughness": 0.12,
+  "solver": {
+    "rotations": "quarter",
+    "top_k": 8,
+    "min_contact": 6,
+    "color_weight": 3.0,
+    "beam_width": 4,
+    "expansion_limit": 80
+  }
+}

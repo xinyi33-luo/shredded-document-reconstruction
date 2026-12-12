@@ -1,0 +1,96 @@
+{
+  "placed_fraction": 1.0,
+  "area_weighted_mask_recall": 0.4208854166666667,
+  "pixel_correspondence_accuracy": 0.41575520833333335,
+  "exact_pose_fraction": 0.375,
+  "exact_reconstruction": false,
+  "centroid_rmse_pixels_placed_only": 141.98931332477568,
+  "mean_angle_error_degrees_placed_only": 22.5,
+  "adjacency_precision": 0.4,
+  "adjacency_recall": 0.2857142857142857,
+  "alignment": "best mask-overlap anchor among placed fragments; global quarter turn and translation",
+  "alignment_anchor": "piece_000",
+  "predicted_to_page": [
+    [
+      1,
+      0,
+      47
+    ],
+    [
+      0,
+      1,
+      55
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "per_piece": [
+    {
+      "id": "piece_000",
+      "placed": true,
+      "mask_recall": 1.0,
+      "centroid_error_pixels": 0.0,
+      "angle_error_degrees": 0,
+      "exact_pose": true
+    },
+    {
+      "id": "piece_001",
+      "placed": true,
+      "mask_recall": 0.0,
+      "centroid_error_pixels": 207.4006035395778,
+      "angle_error_degrees": 90,
+      "exact_pose": false
+    },
+    {
+      "id": "piece_002",
+      "placed": true,
+      "mask_recall": 0.0,
+      "centroid_error_pixels": 150.65191668213185,
+      "angle_error_degrees": 0,
+      "exact_pose": false
+    },
+    {
+      "id": "piece_003",
+      "placed": true,
+      "mask_recall": 0.0,
+      "centroid_error_pixels": 263.6380093992518,
+      "angle_error_degrees": 0,
+      "exact_pose": false
+    },
+    {
+      "id": "piece_004",
+      "placed": true,
+      "mask_recall": 0.0517196114465739,
+      "centroid_error_pixels": 58.10086435630254,
+      "angle_error_degrees": 90,
+      "exact_pose": false
+    },
+    {
+      "id": "piece_005",
+      "placed": true,
+      "mask_recall": 1.0,
+      "centroid_error_pixels": 0.0,
+      "angle_error_degrees": 0,
+      "exact_pose": true
+    },
+    {
+      "id": "piece_006",
+      "placed": true,
+      "mask_recall": 0.0,
+      "centroid_error_pixels": 150.65191668213185,
+      "angle_error_degrees": 0,
+      "exact_pose": false
+    },
+    {
+      "id": "piece_007",
+      "placed": true,
+      "mask_recall": 1.0,
+      "centroid_error_pixels": 0.0,
+      "angle_error_degrees": 0,
+      "exact_pose": true
+    }
+  ]
+}

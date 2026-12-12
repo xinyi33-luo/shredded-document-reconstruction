@@ -1,0 +1,63 @@
+{
+  "method": "fft_boundary_matching_beam_assembly_v1",
+  "config": {
+    "rotations": "quarter",
+    "top_k": 8,
+    "min_contact": 6,
+    "color_weight": 3.0,
+    "beam_width": 4,
+    "expansion_limit": 80
+  },
+  "matching_seconds": 1.5617506000016874,
+  "assembly_seconds": 1.0462960000004387,
+  "candidate_count": 2268,
+  "status": {
+    "status": "partial",
+    "anchor": "piece_004",
+    "placed_count": 9,
+    "total_count": 10,
+    "unplaced": [
+      "piece_003"
+    ],
+    "objective": 720.202233437334,
+    "note": "complete means all pieces placed; correctness requires separate evaluation"
+  },
+  "canvas": {
+    "origin_xy": [
+      0,
+      -147
+    ],
+    "width": 270,
+    "height": 334,
+    "overlap_pixels": 0
+  },
+  "python": "3.13.9",
+  "numpy": "2.5.5",
+  "pillow": "13.0.0",
+  "scipy": "1.18.1",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "source_sha256": {
+    "__init__.py": "afcb15f158e04c15f90f42181e7e3c3fcad648acb839d92ab1331a56921b9f90",
+    "assembly.py": "fd7ec981028e0b2a5cf37de4dd1674d0be0a621e13b9c3f3b093c3812484aad6",
+    "common.py": "248c94a0da53f8de29ee0606928327136a2894564e644ac971662bbc371ebdc9",
+    "evaluation.py": "434af745a5332529ab06867d702727ce35517ab3795c57147f3d8e368ce1d008",
+    "generate_fragments.py": "bcb0081558ef9aac555a59b098927b05874d89b422452dbde29b344e3140019d",
+    "matching.py": "b5b4e61a5b7568ac418969ab7944ce87efa54b244e9fac307e1a89ef6d08f48a",
+    "run_dataset.py": "1dc827f40b96216cd39c9e2e829f44fa4fef363a2ab598a4b40f6b3b00c829b0",
+    "run_experiment.py": "d79d0d2d191ed88709a9cf2829ac72fe345b6b21c52cc77e52dfc5523cbed068",
+    "test_pipeline.py": "eb640c3b123b82f22089a4447e9af701d3cc7eb2b7941787adbe613cc42e7f84"
+  },
+  "input_sha256": {
+    "piece_000.png": "d792cda9764babd797fc24b5d0ab3133374dbb12a06b70b54a0665cd5e19488a",
+    "piece_001.png": "c1fd7ae24b6930faa31b0240624b601f35d0d9396307fe7e3d99b24f84611478",
+    "piece_002.png": "0ebe389204e4c6d0abe74b19a4021e80e1e071f53bd08950a887ad8d14ba8c39",
+    "piece_003.png": "013248e2222a45e079c1afbdc8f74d7d1ba4f4bd2357982149949c361a77ce36",
+    "piece_004.png": "657373138c944b333bf4f052d37eae8f2b640dcb9ca024db030b1fd50b8c8797",
+    "piece_005.png": "c461ff938deba146c4a695bb6fc1b08112483d7da50b2a200017b62b3aaaec2e",
+    "piece_006.png": "5b7e0c7471d3b9f0d314d9fe3678a6c6eb92ee1cc5aa6001b594853d8ab60b39",
+    "piece_007.png": "e2ddaff5ffd5321b2819cb4eb4ac47e4c69fa08025f18275fb60f8ae03c68ee1",
+    "piece_008.png": "c0a57caff278e0d8fd88300a7a08c9ca45f887548abc25f730cd09ea3d693b5d",
+    "piece_009.png": "85a2387cb33c06b20bfddeb3c270cbd129dac2a81125eeb111dd187f487322e1"
+  },
+  "ground_truth_used_for_solving": false
+}

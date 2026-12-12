@@ -1,0 +1,12 @@
+{
+  "source": "bencao.png",
+  "source_sha256": "75951ced67fd60bf81cd7987eeb2cb0a0774e01495c561e34cc5f292f67de974",
+  "method": "warped_voronoi",
+  "requested_pieces": 8,
+  "actual_pieces": 8,
+  "seed": 42,
+  "roughness": 0.12,
+  "rotations": "quarter",
+  "max_size": 256,
+  "verified_lossless_partition": true
+}

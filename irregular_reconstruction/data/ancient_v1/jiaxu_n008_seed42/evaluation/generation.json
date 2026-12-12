@@ -1,0 +1,12 @@
+{
+  "source": "jiaxu.jpg",
+  "source_sha256": "5adc12be07a8ebba653f7aaf1aae4898300d79854d4a221ef41f1b4781e7de96",
+  "method": "warped_voronoi",
+  "requested_pieces": 8,
+  "actual_pieces": 9,
+  "seed": 42,
+  "roughness": 0.12,
+  "rotations": "quarter",
+  "max_size": 256,
+  "verified_lossless_partition": true
+}

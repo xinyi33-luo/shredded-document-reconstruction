@@ -1,0 +1,12 @@
+{
+  "source": "diamond.jpg",
+  "source_sha256": "cf7d1ada6833723f207c761450b732314344cde8b45a164ba399578859ecad21",
+  "method": "warped_voronoi",
+  "requested_pieces": 8,
+  "actual_pieces": 10,
+  "seed": 42,
+  "roughness": 0.12,
+  "rotations": "quarter",
+  "max_size": 256,
+  "verified_lossless_partition": true
+}

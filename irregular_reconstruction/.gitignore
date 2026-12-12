@@ -1,0 +1,5 @@
+data/*/
+results/*/
+!data/ancient_v1/
+!results/ancient_v1/
+__pycache__/
