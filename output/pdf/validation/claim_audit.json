@@ -1,0 +1,53 @@
+{
+  "pixel_exact_inputs": 60,
+  "recomputed_archive_records": 220,
+  "dp_exact": 8,
+  "optimization": {
+    "greedy": {
+      "hits": 40,
+      "mean_gap_percent": {
+        "6": 0.0,
+        "8": 0.0,
+        "12": 0.0,
+        "16": 0.0
+      }
+    },
+    "beam_search": {
+      "hits": 40,
+      "mean_gap_percent": {
+        "6": 0.0,
+        "8": 0.0,
+        "12": 0.0,
+        "16": 0.0
+      }
+    },
+    "local_search": {
+      "hits": 32,
+      "mean_gap_percent": {
+        "6": 0.0,
+        "8": 0.0,
+        "12": 3.3144031464082913,
+        "16": 16.632735660127477
+      }
+    }
+  },
+  "losses": {
+    "ssd": {
+      "instances": 30,
+      "failures": 24,
+      "all_failures_rotations": true
+    },
+    "gradient_ssd": {
+      "instances": 30,
+      "failures": 24,
+      "all_failures_rotations": true
+    },
+    "gradient_huber": {
+      "instances": 30,
+      "failures": 24,
+      "all_failures_rotations": true
+    }
+  },
+  "ancient_records": 72,
+  "irregular_mean_mask_recall_percent": 48.05900161797976
+}

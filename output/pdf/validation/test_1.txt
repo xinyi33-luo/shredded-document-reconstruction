@@ -1,0 +1,44 @@
+test_invalid_matrix (tests.test_greedy.GreedyTests.test_invalid_matrix) ... ok
+test_multiple_starts_and_directed_open_path (tests.test_greedy.GreedyTests.test_multiple_starts_and_directed_open_path) ... ok
+test_nontrivial_chain_and_input_unchanged (tests.test_greedy.GreedyTests.test_nontrivial_chain_and_input_unchanged) ... ok
+test_random_matrices_always_return_permutation (tests.test_greedy.GreedyTests.test_random_matrices_always_return_permutation) ... ok
+test_reconstruction_and_evaluation_pipeline (tests.test_greedy.GreedyTests.test_reconstruction_and_evaluation_pipeline) ... ok
+test_ties_seed_and_zero_diagonal (tests.test_greedy.GreedyTests.test_ties_seed_and_zero_diagonal) ... ok
+test_two_strips (tests.test_greedy.GreedyTests.test_two_strips) ... ok
+test_all_starts_even_with_width_one_and_no_closing_edge (tests.test_beam_search.BeamSearchTests.test_all_starts_even_with_width_one_and_no_closing_edge) ... ok
+test_beam_width_changes_search (tests.test_beam_search.BeamSearchTests.test_beam_width_changes_search) ... ok
+test_default_evaluation_interface (tests.test_beam_search.BeamSearchTests.test_default_evaluation_interface) ... ok
+test_input_unchanged_and_valid_permutation (tests.test_beam_search.BeamSearchTests.test_input_unchanged_and_valid_permutation) ... ok
+test_invalid_input (tests.test_beam_search.BeamSearchTests.test_invalid_input) ... ok
+test_invalid_parameter_configuration (tests.test_beam_search.BeamSearchTests.test_invalid_parameter_configuration) ... ok
+test_parameters_reach_worker_and_are_not_mixed_in_summary (tests.test_beam_search.BeamSearchTests.test_parameters_reach_worker_and_are_not_mixed_in_summary) ... ok
+test_reconstruction_and_width_specific_outputs (tests.test_beam_search.BeamSearchTests.test_reconstruction_and_width_specific_outputs) ... ok
+test_ties_and_seed_determinism (tests.test_beam_search.BeamSearchTests.test_ties_and_seed_determinism) ... ok
+test_unpruned_search_matches_brute_force (tests.test_beam_search.BeamSearchTests.test_unpruned_search_matches_brute_force) ... ok
+test_directed_adjacency_not_position_accuracy (tests.test_evaluation.EvaluationTests.test_directed_adjacency_not_position_accuracy) ... ok
+test_exact_and_open_path_cost (tests.test_evaluation.EvaluationTests.test_exact_and_open_path_cost) ... ok
+test_invalid_matrix_and_truth (tests.test_evaluation.EvaluationTests.test_invalid_matrix_and_truth) ... ok
+test_invalid_orders (tests.test_evaluation.EvaluationTests.test_invalid_orders) ... ok
+test_matching_cost_compatibility (tests.test_evaluation.EvaluationTests.test_matching_cost_compatibility) ... ok
+test_matrix_mutation_isolated (tests.test_evaluation.EvaluationTests.test_matrix_mutation_isolated) ... ok
+test_nontrivial_ground_truth (tests.test_evaluation.EvaluationTests.test_nontrivial_ground_truth) ... ok
+test_peak_records_released_allocation (tests.test_evaluation.EvaluationTests.test_peak_records_released_allocation) ... ok
+test_summary_includes_failures (tests.test_evaluation.EvaluationTests.test_summary_includes_failures) ... ok
+test_timeout (tests.test_evaluation.EvaluationTests.test_timeout) ... ok
+test_worker_invalid_and_exception (tests.test_evaluation.EvaluationTests.test_worker_invalid_and_exception) ... ok
+test_worker_success_time_memory_and_json (tests.test_evaluation.EvaluationTests.test_worker_success_time_memory_and_json) ... ok
+test_flat_and_high_contrast_values (supplementary_experiment.test_seam_loss.SeamLossTest.test_flat_and_high_contrast_values) ... ok
+test_invalid_inputs (supplementary_experiment.test_seam_loss.SeamLossTest.test_invalid_inputs) ... ok
+test_linear_ramp_distinguishes_equal_ssd_edges (supplementary_experiment.test_seam_loss.SeamLossTest.test_linear_ramp_distinguishes_equal_ssd_edges) ... ok
+test_reconstruct_shuffled_linear_ramp (supplementary_experiment.test_seam_loss.SeamLossTest.test_reconstruct_shuffled_linear_ramp) ... ok
+test_cli_scripts_and_modules_start (irregular_reconstruction.test_pipeline.PipelineTests.test_cli_scripts_and_modules_start) ... ok
+test_connected_partition_and_reproducibility (irregular_reconstruction.test_pipeline.PipelineTests.test_connected_partition_and_reproducibility) ... ok
+test_fft_matches_direct_contacts_and_recovers_wavy_seam (irregular_reconstruction.test_pipeline.PipelineTests.test_fft_matches_direct_contacts_and_recovers_wavy_seam) ... ok
+test_generation_roundtrip_and_evaluation_gauge (irregular_reconstruction.test_pipeline.PipelineTests.test_generation_roundtrip_and_evaluation_gauge) ... ok
+test_overlap_candidates_do_not_force_placement (irregular_reconstruction.test_pipeline.PipelineTests.test_overlap_candidates_do_not_force_placement) ... ok
+test_quarter_turn_pixel_coordinates (irregular_reconstruction.test_pipeline.PipelineTests.test_quarter_turn_pixel_coordinates) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 11.441s
+
+OK

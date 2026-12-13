@@ -1,0 +1,281 @@
+% Compile from this folder: xelatex -interaction=nonstopmode -halt-on-error report.tex
+\documentclass[UTF8,fontset=fandol,a4paper,11pt]{ctexart}
+\usepackage[left=21mm,right=21mm,top=20mm,bottom=20mm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,graphicx,caption,xcolor,fancyhdr,enumitem}
+\usepackage[breaklinks=true,colorlinks=true,linkcolor=teal,urlcolor=teal,citecolor=teal]{hyperref}
+\usepackage{xurl}
+\definecolor{accent}{HTML}{006C7A}
+\ctexset{section={format=\large\bfseries\color{accent},beforeskip=10pt,afterskip=6pt},
+ subsection={format=\normalsize\bfseries,beforeskip=7pt,afterskip=3pt}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\linespread{1.13}
+\setlist{nosep,leftmargin=2em,topsep=3pt}
+\captionsetup{font=small,labelfont=bf,skip=4pt,hypcap=false}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 碎片重构：模型、实现与实验}
+\fancyhead[R]{\small 计算机技能课程期末报告}
+\fancyfoot[C]{\small\thepage\,/\,8}
+\newcommand{\pathcode}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\note}[1]{\par{\small\color{black!65}#1}\par}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries 基于图像边界匹配与组合优化的\\[4pt]碎片重构方法研究}\par
+\vspace{6pt}
+罗心怡\quad 丁婉\qquad 2026 年 12 月 13 日
+\end{center}
+\noindent\textbf{摘要}\quad
+本项目把规则竖条重建建模为有向最短 Hamilton 路径，使用边界 RGB 平方差（SSD）评估接缝，并实现多起点贪心、束搜索、局部搜索与 Held--Karp 动态规划。10 张 Kodak 图像、6 种切割规模构成 60 个输入；两台电脑的 220 组算法结果逐项一致。在可精确求解的 40 个输入上，贪心与束搜索均达到 SSD 最优值，但动态规划仅完全恢复 8 个输入，表明优化目标与真实重建之间存在偏差。梯度损失与古籍实验未显示稳定提升，不规则碎片实验也未实现整页恢复。补充的预热重复计时和独立种子实验进一步说明计算成本、随机波动与方法边界。
+
+\section{问题背景与任务范围}
+碎片重构需要从局部边缘推断原始空间关系，可用于文档数字化修复的前期研究。本项目先用可验证的合成切割任务研究搜索质量与计算代价，再用古籍扫描和二维不规则碎片检验方法的适用范围。重点是可解释实现、合理基准及可复现实验，不主张提出新的通用重建算法。
+
+主任务假定所有碎片来自同一图像，等宽、等高、方向一致，无缺失、无重叠且切割不损失像素。输入只含打乱的碎片；真实排列仅用于数据校验和求解后评价。$n$ 张纸条有 $n!$ 种排列，穷举随规模迅速失效；同时，重复纹理与相似颜色可能使错误接缝比真实接缝代价更低。
+
+\section{模型与评价指标}
+设第 $i$ 条的右、左边界分别为 $R_i(y,c)$、$L_i(y,c)$，高度为 $H$，RGB 通道数为 3。定义有向匹配代价及排列目标：
+\begin{equation}
+C_{ij}=\sum_{y=1}^{H}\sum_{c=1}^{3}\big[R_i(y,c)-L_j(y,c)\big]^2,\quad C_{ii}=+\infty;
+\qquad \min_{\pi\in S_n}L(\pi)=\sum_{k=1}^{n-1}C_{\pi_k,\pi_{k+1}}.
+\end{equation}
+通常 $C_{ij}\ne C_{ji}$；起点、终点均未知，目标中不包含末条返回首条的边。因此它是有向开放路径问题，不能直接套用固定起点、要求闭环的旅行商求解结果。
+
+令 $E(\pi)$ 表示预测排列的有向相邻对，$\pi^*$ 为真实顺序。报告同时使用三类指标：
+\begin{equation}
+A(\pi)=\frac{|E(\pi)\cap E(\pi^*)|}{n-1},\qquad
+F(\pi)=\mathbf{1}\{\pi=\pi^*\},\qquad
+G(\pi)=100\frac{L(\pi)-L_{\rm DP}}{L_{\rm DP}}\%.
+\end{equation}
+其中 $A$ 衡量局部接缝，$F$ 衡量整图恢复；$G$ 仅在 $n\le16$ 且最优代价为正时计算。本文数据满足后者。$G$ 是对同一 SSD 目标的优化差距，不是图像失真率。不同规模包含不同数量的接缝，不直接比较其 SSD 绝对值来判定重建优劣。
+
+\newpage
+\section{算法实现与计算优化}
+\subsection{四种搜索策略}
+\textbf{多起点 Greedy。}枚举全部 $n$ 个起点，每步追加当前节点代价最小的未访问右邻居，最后取总代价最低的完整路径。NumPy 布尔掩码与 \texttt{argmin} 完成候选选择；同价按编号稳定处理。枚举起点降低了对单一起点的依赖，但不提供全局最优保证。
+
+\textbf{Beam Search。}以全部单节点路径初始化，每层扩展未访问碎片，按累计 SSD 保留前 $B=100$ 条部分路径。状态含路径元组、累计代价和访问位掩码；采用生成器与 \texttt{heapq.nsmallest}~\cite{heapq}，避免保存整层候选。它不合并相同子集和终点的状态，也没有未来代价下界；正确前缀可能被剪去。
+
+\textbf{Local Search。}从随机排列出发，扫描整个邻域并接受总代价最小的严格改进，直到无改进。Swap 交换两个位置，Insertion 取出一个元素插入另一位置。主实验使用 Insertion、10 次随机启动，取最小代价结果；随机数由 \texttt{default\_rng(seed)} 管理。当前代码逐个复制邻居并重算整条路径，没有实现增量代价。
+
+\textbf{Held--Karp DP。}采用经典子集动态规划~\cite{heldkarp}，为开放路径调整边界条件。$D(S,j)$ 为恰访问集合 $S$、以 $j$ 结束的最小代价：
+\begin{equation}
+D(\{j\},j)=0,\qquad
+D(S,j)=\min_{i\in S\setminus\{j\}}\{D(S\setminus\{j\},i)+C_{ij}\}.
+\end{equation}
+最终取 $\min_jD(V,j)$，通过前驱数组回溯。所有节点均可为首、尾，不增加闭环边。实现以位掩码编码集合，\texttt{float64} 保存代价、\texttt{int16} 保存前驱，并显式限制 $n\le16$。
+
+\begin{center}
+\captionof{table}{当前实现的计算开销。$r$ 为重启次数，$T$ 为单次启动扫描邻域的轮数。}
+\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+模块 & 时间复杂度 & 主要瓶颈或空间需求 \\
+\midrule
+边界 SSD & $O(n^2H\cdot3)$ & 每对边在行与通道维用 NumPy 归约，存储 $n^2$ 代价 \\
+多起点 Greedy & $O(n^3)$ & 每个起点的逐步候选扫描；额外搜索空间 $O(n)$ \\
+Beam & $O((n^2+Bn^3)\log(B+1))$ & 保守上界含元组复制和同价比较；总空间 $O(n^2+Bn)$ \\
+Local & $O(rTn^3)$ & 每轮 $O(n^2)$ 邻居，每个重评分 $O(n)$ \\
+Held--Karp & $O(n^2 2^n)$ & 代价与前驱表共 $O(n2^n)$ 空间 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{工程实现与复用}
+本项目的实质性实现包括四种开放路径求解器、切割与逆排列校验、统一评价接口、超时与异常记录、跨机器复核，以及梯度接缝和二维组装扩展。主算法统一接收代价矩阵并返回排列，求解与数据读写、真实答案评价分离。依赖 NumPy 做数组计算、Pillow 做图像读写、Matplotlib 做展示；二维扩展复用 SciPy 的数值原语，并未直接调用现成重建模型或预训练权重。
+
+已有优化包括边缘缓存、数组归约、位掩码、生成器和有界候选保留。外部算法思路与库调用不等同于复制外部源码，现有来源记录见项目文档。
+
+\newpage
+\section{实验设置与正确性验证}
+\subsection{数据、参数与比较条件}
+主实验选取 Kodak~\cite{kodak} 的 01、02、05、07、08、13、14、16、20、21 共 10 张图像，本地输入均为 $768\times512$ RGB。切条数为 $n\in\{6,8,12,16,24,32\}$，对应宽度为 128、96、64、48、32、24 像素。采用无损 PNG 和数据种子 42，得到 60 个输入。生成器按真实逆排列逐像素核验，求解器不读取真实顺序。
+
+三种近似算法各跑 60 组，DP 跑前四个规模的 40 组，每台共 220 组。主实验求解种子为 42、超时 180 秒，Beam 束宽为 100，Local 使用 Insertion 和 10 次随机启动。质量统计对同规模的 10 张图等权平均。电脑 B 作为跨环境复现，不能把两台相同输入的结果视为 20 张独立图像。
+
+\begin{center}
+\captionof{table}{运行环境与记录边界。旧实验的软件版本按归档记录原样报告。}
+\small
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+实验批次 & 硬件／系统 & 软件与执行设置 \\
+\midrule
+正式 A & Windows build 26200；归档未记录 CPU 和物理内存 & Python 3.11.7，NumPy 1.26.4；逐组子进程执行 \\
+正式 B & i5-1035G1，4 核 8 线程，约 15.77 GiB；Windows 11 & Python 3.13.9，NumPy 2.5.5，Pillow 13.0.0；串行 220 组 \\
+本次补充 & 同一型号 i5-1035G1，4 核 8 线程；Windows 11 build 26200 & Python 3.13.9，NumPy 2.3.5，Pillow 12.0.0；单工作进程，数值库线程设为 1 \\
+扫描／梯度 & Windows build 26300；旧记录未保存 CPU & Python 3.11.7，NumPy 1.26.4，Matplotlib 3.8.0；图像顺序处理 \\
+二维不规则 & Windows 11 build 26200；CPU 基线 & Python 3.13.9，NumPy 2.5.5，SciPy 1.18.1，Pillow 13.0.0 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{计时、随机性与资源口径}
+\textbf{旧正式实验每个输入只运行一次，无预热。}其求解时间只含 \texttt{solve}，排除读图、矩阵构建、进程启动、验证和写盘；跨图标准差描述实例差异，不代表重复计时稳定性。峰值 RSS 是工作进程生命周期峰值，包含解释器及依赖，不能当作算法新增内存。
+
+随后对 \texttt{kodim07} 的 $n=8,16,32$ 分别先预热 1 次，再重复计时 5 次，构矩阵和搜索分开记录；DP 只至 16 条。每次计时结束后才验证输出。另在全部 10 张图的 $n=8,16$ 上，以种子 0--4 独立调用 Local，每次仍含 10 个随机起点，共 100 次求解。报告先按种子汇总 10 张图，再计算种子间样本标准差；不把同一次运行内的重启数当作独立实验次数。
+
+\subsection{正确性证据}
+现有测试在本次复核中全部通过：39 项 \texttt{unittest}，另有 DP 与局部搜索专项脚本。DP 在 \texttt{kodim07} 的 6、8 条上与穷举最优值一致；未剪枝 Beam 与小矩阵穷举一致；Local 检查合法排列、严格改进、邻域局部最优和固定种子可复现。评价器测试有向接缝、开放路径、异常、超时及内存记录；扩展测试覆盖线性斜坡、FFT 与直接接触计算的一致性、旋转坐标和切割往返恢复。专项成本校验使用 \texttt{np.isclose} 或 $10^{-8}$ 容差；本次整数 SSD 的跨机代价与排列逐项精确相等（220/220），未要求机器间时间相等。
+
+\newpage
+\section{主要结果：搜索最优性与真实恢复}
+\begin{center}
+\captionof{table}{正式实验的相邻准确率（\%）／完全恢复数（每格分母 10）。DP 仅至 16 条。}
+\small
+\begin{tabular}{@{}r r r r r@{}}
+\toprule
+$n$ & Greedy & Beam & Local & DP \\
+\midrule
+\input{figures/quality_rows.tex}
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=\linewidth]{figures/quality.pdf}
+\captionof{figure}{同一组数据的局部接缝与完整恢复指标。小规模部分曲线完全重合。}
+\end{center}
+
+\textbf{当前数据上，多起点 Greedy 已是很强的基准。}在 $n\le16$ 的全部 40 个输入上，Greedy 与 Beam 的代价逐实例等于 DP，最优性差距均为 0。Local 在 6、8 条时也达到最优；12、16 条的平均差距分别为 3.31\%、16.63\%。在 32 条时，Greedy、Beam 和 Local 的相邻准确率分别为 97.42\%、96.13\%、89.03\%，但完全恢复数为 2、0、0。有限束宽和局部最优解释了搜索可能失效的机制，当前数据不支持“搜索越复杂越好”的结论。
+
+\textbf{精确最小化 SSD 仍不能保证原图恢复。}DP 的 40 个输入中仅 8 个完全恢复。下图给出同一输入的可核验反例：真实顺序 SSD 为 2,760,003，DP 最优仅为 2,134,953，且把原始第 8 条移到了最左侧。这证明该实例的失败来自目标函数偏好，而不只是求解不足。
+\begin{center}
+\includegraphics[width=\linewidth]{figures/counterexample.png}
+\captionof{figure}{\texttt{kodim01}，8 条。最优结果的红线为错误接缝，原始编号顺序为 $(8,1,2,3,4,5,6,7)$。}
+\end{center}
+\textbf{接缝准确率上升不必然表示任务变容易。}对循环移位的失败排列，仅一条有向接缝错误，准确率为 $(n-2)/(n-1)$，随 $n$ 增大自然趋近 1。Greedy 各规模完全恢复率始终为 20\%，因而必须同时报告完整恢复，不能只用接近 100\% 的局部指标证明成功。
+
+\newpage
+\section{计算成本与随机波动}
+\subsection{预热后的重复计时}
+\begin{center}
+\captionof{table}{\texttt{kodim07} 的补充计时（ms），5 次测量的中位数 [最小值, 最大值]。}
+\small
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+模块 & $n=8$ & $n=16$ & $n=32$ \\
+\midrule
+\input{figures/timing_rows.tex}
+\end{tabular}
+\end{center}
+DP 随规模增长最快：16 条约 2.68 秒，8 条约 2.58 毫秒，与指数复杂度相符。Local 在 32 条约 1.91 秒，主要开销是重复邻域构造与全路径重评分；Greedy 同规模约 4.13 毫秒。对 Greedy，构矩阵约 16.97 毫秒，已高于搜索本身，说明只优化搜索未必显著降低完整流程耗时。该表只覆盖一张图，用于观察计算量级与重复波动，不能替代 10 张图上的质量比较。
+
+原电脑 A 的 16 条实验中，Greedy、Beam、Local、DP 的平均求解时间依次为 1.09、20.18、139.23、3751.87 毫秒；平均峰值 RSS 为 35.77、36.01、38.30、48.18 MiB。DP 的代价与前驱数组在 $n=16$ 时理论占 $10n2^n$ 字节，即 10 MiB，其余 RSS 包含运行时。A、B 的软硬件不完全一致且旧计时没有预热，本文不计算或宣称跨机加速比。
+
+\subsection{邻域选择与随机重启}
+已有重启轨迹对 60 个输入记录前 $r$ 次启动中的最优成本。由 1 次增加到 10 次时，Insertion 相对首次结果的平均成本改善为 27.67\%，Swap 为 29.64\%；但在 40 个有 DP 基准的输入上，Insertion 的最优命中数由 15 提升到 32，Swap 仅由 5 提升到 12。后者说明 Insertion 的最终优化质量更好，不能用 Swap 较大的自身改善率得出相反结论。前缀最小值随重启数必然非增，这是定义的性质，不是独立重复的统计证据。
+
+\begin{center}
+\captionof{table}{Local 的独立种子补充实验。先对每个种子的 10 张图平均，再报告 5 个种子的均值 $\pm$ 样本标准差（均为\%）。}
+\small
+\begin{tabular}{@{}r r r r r@{}}
+\toprule
+$n$ & 相邻准确率 & 完全恢复率 & 相对 DP 差距 & DP 最优命中率 \\
+\midrule
+\input{figures/seed_rows.tex}
+\end{tabular}
+\end{center}
+8 条时不同种子的指标相同；16 条时 Local 的相邻准确率为 $92.53\%\pm1.28$ 个百分点，DP 差距为 $17.06\%\pm6.20$ 个百分点。这与固定种子正式结果所显示的局部最优问题一致，也说明 10 次内部重启尚未消除初始化影响。五个种子和十张图的样本仍小，未据此作显著性检验或总体性能保证。
+
+
+\newpage
+\section{扩展实验：接缝损失与古籍扫描}
+\subsection{梯度接缝损失}
+为检验单列 SSD 对颜色趋势的刻画不足，定义跨缝差 $d=L_j-R_i$，两侧内部梯度 $g_i^R=R_i-R_i^{-}$、$g_j^L=L_j^{+}-L_j$，以及趋势残差 $e=d-(g_i^R+g_j^L)/2$。实现两种候选损失：
+\begin{align}
+C^{\rm GSSD}_{ij}&=\sum_{y,c}\big[(1-\lambda)d^2+\lambda e^2\big],\\[-2pt]
+C^{\rm GH}_{ij}&=\sum_{y,c}\big[(1-\lambda)d^2+\lambda\rho_\delta(e)\big],\qquad
+\rho_\delta(e)=\begin{cases}e^2,&|e|\le\delta,\\2\delta|e|-\delta^2,&|e|>\delta.\end{cases}
+\end{align}
+统一固定 $\lambda=0.5$、$\delta=16$，RGB 为 0--255，不逐图调参。梯度 SSD（GSSD）利用局部线性趋势，梯度 Huber（GH）降低大梯度残差的影响，但颜色差项仍为平方惩罚。新实现逐行计算候选纸条的边界差，不分配全体纸条对的逐像素张量，额外空间为 $O(n^2+nH\cdot3)$。
+
+对 10 张 Kodak 图像的 $n=8,16,32$ 共 30 个输入，固定 Greedy；SSD 使用核验过的历史预测，两种新损失重新求解。三者相邻准确率分别均为 88.57\%、94.67\%、97.42\%，每个规模完全恢复率均为 20\%。GSSD 改变了 6 个排列，GH 改变了 4 个，但恢复指标逐实例持平。每种损失的 24 个失败都为循环移位，且错误排列在各自目标下严格优于真实排列。此处的负结果说明两种局部梯度修正没有解决起止端识别，不能归因于 Greedy 一定没有搜索到更优解。
+
+\subsection{真实扫描与人工污损的配对实验}
+另取甲戌本《红楼梦》、《本草纲目》、程甲本绣像和敦煌《金刚经》四张公开扫描~\cite{commons}，来源与逐项许可保存在 \pathcode{ancient_book_experiment/} 下的《来源.md》。宽度归整为 32 的倍数并保留整幅图，实验尺寸依次为 $416\times753$、$416\times243$、$480\times730$、$768\times462$。每页取 8、16、32 条，对比 A 原扫描与 B 人工污损，共 24 个输入、72 条损失记录。
+
+B 在 $n/4$ 个条带上叠加 $\pm12$ 亮度偏移和局部褐色色斑，退化种子序列为 $[2026,n]$，置乱种子 42。三种损失共用输入和原 Greedy，每配置重复 3 次取构矩阵加求解时间中位数；旧记录未注明额外预热，不与第 5 节的新计时混用。
+\begin{center}
+\captionof{table}{古籍扫描结果，每格准确率为 4 页等权平均；完全恢复数按 SSD / GSSD / GH 排列。}
+\small
+\begin{tabular}{@{}l r r r r c@{}}
+\toprule
+条件 & $n$ & SSD (\%) & GSSD (\%) & GH (\%) & 完全恢复数 / 4 \\
+\midrule
+A 原扫描 & 8 & 89.29 & 89.29 & 89.29 & 1 / 1 / 1 \\
+ & 16 & 95.00 & 95.00 & 95.00 & 1 / 1 / 1 \\
+ & 32 & 95.16 & 89.52 & 95.16 & 1 / 0 / 1 \\
+B 人工污损 & 8 & 89.29 & 89.29 & 89.29 & 1 / 1 / 1 \\
+ & 16 & 95.00 & 95.00 & 95.00 & 1 / 1 / 1 \\
+ & 32 & 90.32 & 90.32 & 87.90 & 0 / 0 / 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+SSD 原扫描完全恢复 3/12 个输入，污损后为 2/12，全部成功来自《金刚经》。GH 在污损的 32 条《本草纲目》上由 SSD 的 30/31 条正确接缝降为 27/31，未表现出更强的稳健性。四页来源、尺寸和版式不同；该实验只支持这些页面上的配对结论，不能把与 Kodak 的差异单独归因于“古籍更难”。
+
+\newpage
+\section{二维不规则碎片与方法局限}
+\subsection{从排列搜索扩展到位置与朝向搜索}
+对同四张古籍把最长边缩至 256 像素，请求 8 个带扰动 Voronoi 分区（种子 42、扰动 0.12），分离不连通分量，并施加随机直角旋转，实际碎片数为 8--10。该任务仍无缺像素，尚非真实撕裂。配对搜索枚举四种旋转与整数平移，用 FFT 互相关~\cite{scipy}计算掩码重叠和四邻域接触：
+\begin{equation}
+s_{ij}=\frac{K\exp(-wE)}{\sqrt{P_iP_j}},\qquad w=3,
+\end{equation}
+其中 $K$ 是接触边数，$E$ 为接触处归一化 RGB 的通道平均平方差，$P_i,P_j$ 为周长。拒绝重叠与 $K<6$ 的候选，每个朝向保留 8 个平移。以最大碎片为锚点，束宽 4，每个布局最多检查 80 个扩展；组装按新增接触的 $K\exp(-wE)$ 累计增益排序，并检查全局无重叠。配对归一化评分与组装累计评分不同，均无全局最优保证。
+
+\begin{center}
+\captionof{table}{不规则碎片的首轮结果。掩码召回按像素面积加权；时间仅含匹配与组装。}
+\small
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+页面 & 已放置／实际 & 位姿完全正确 & 掩码召回 (\%) & 时间 (秒) \\
+\midrule
+甲戌本 & 9/9 & 5/9 & 43.12 & 2.48 \\
+本草纲目 & 8/8 & 3/8 & 42.09 & 2.39 \\
+程甲本 & 8/8 & 4/8 & 52.81 & 2.58 \\
+金刚经 & 9/10 & 6/10 & 54.22 & 2.61 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{center}
+\includegraphics[width=.91\linewidth]{figures/irregular.png}
+\captionof{figure}{程甲本的真实预测结果。评价只消除整体平移和直角旋转，不逐块按答案校正。}
+\end{center}
+四页平均掩码召回为 48.06\%，完全恢复为 0/4。\texttt{complete} 只表示所有碎片被放置。金刚经未放置的碎片仅 1 像素，其至多 4 条接触边达不到阈值 6；程甲本所有真实邻接均保留了精确候选，却仅 4/8 块位姿正确，说明全局候选截断与有限搜索也会丢失正确布局。该扩展是探索性 CPU 基线，尚无强方法对照或多种子统计。
+
+\subsection{局限与后续方向}
+\textbf{建模局限：}规则条带目标缺少页边与起止端约束；梯度项仍只利用极窄局部信息。下一步应单独验证端点先验、行文或全局结构约束，避免仅增加搜索预算。\textbf{计算局限：}Local 可通过局部边增量更新减少重评分；DP 可编译优化但指数状态规模不变；二维算法需控制极小碎片并提高候选覆盖与搜索预算。
+
+\textbf{证据局限：}自然图像仅 10 张，古籍仅 4 页，主数据置乱只有一个种子；新增随机性验证只覆盖 8、16 条。旧环境元数据和重复计时不完整，扩展未验证任意角度、缺损或透视变化。现有结论是：在此范围内 Greedy 成本低且有效；精确求解可诊断目标缺陷，不能代替更合理的视觉模型。
+
+\newpage
+\section{复现说明与参考资料}
+\subsection{文件、入口与预计资源}
+主算法位于 \pathcode{src/}，统一评价为 \pathcode{src/evaluation.py}。正式 A/B 原始 JSON 和汇总位于 \pathcode{results/final_benchmark/}；梯度、扫描和不规则实验分别位于 \pathcode{supplementary_experiment/}、\pathcode{ancient_book_experiment/}、\pathcode{irregular_reconstruction/}。本报告配套脚本和新增原始测量全部保存在 \pathcode{output/pdf/}。主正式实验版本为 \pathcode{d82ba7f37ab2165a2a460ecb548d898a8034c963}；本次检查时项目版本为 \pathcode{66a88d2}，主求解源码与正式实验版本一致。后者不是最终交付提交号。
+
+从仓库根目录运行下列最小流程，原图获取方式见参考资料及来源清单；新实验输出使用新路径，避免覆盖归档。完整参数以各实验脚本与对应 \texttt{run.json} 为准。
+\begin{quote}\small\ttfamily
+python -m pip install -r requirements.txt\par
+python -m pip install -r irregular\_reconstruction/requirements.txt\par
+python scripts/generate\_dataset.py\par
+python -m src.greedy --image kodim07 --n 8\par
+python output/pdf/validate\_and\_benchmark.py\par
+python output/pdf/make\_figures.py
+\end{quote}
+复现全文图表还需 Matplotlib；本次生成版本为 3.10.6，测试所用 SciPy 为 1.16.3。在 \pathcode{output/pdf/} 下用 XeLaTeX 连续编译两次 \pathcode{report.tex}。\pathcode{validation/} 保留 39 项测试及两个专项脚本的日志、70 条重复计时、100 条多种子求解、运行环境和源码哈希。具体扩展运行命令见同目录 README。
+
+\textbf{资源与耗时估计。}无需 GPU、训练数据或模型权重。以 4 核 i5、16 GB 内存的 CPU 机器为参考，原正式 B 的 220 组批次约 4 分 5 秒（不含启动前数据校验）；本次补充验证实测约 50 秒；不规则四页匹配与组装合计约 10 秒。梯度与古籍规则条带核心计算为秒级。含数据生成、校验、绘图及上述实验，建议预留 10--20 分钟，不含下载和环境安装；这是按已有记录估计，并非一次完整端到端实测。
+
+\textbf{来源与辅助工具。}经典搜索原理、数据和数值库为复用部分；开放路径适配、评价与实验组织、两种接缝损失及二维基线由项目代码实现。外部源码对照仅用于解释实现，不能据相似性认定为开发时复制来源。本报告使用 OpenAI Codex 辅助整理、制图、补充验证与排版；图表由原始记录生成，数值经脚本复核。项目全程 AI 使用及成员分工应以成员在仓库 README 中的实际声明为准。
+
+\begingroup
+\small
+\renewcommand{\refname}{参考资料}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{heldkarp} Held M, Karp R M. A Dynamic Programming Approach to Sequencing Problems. \textit{Journal of the Society for Industrial and Applied Mathematics}, 1962, 10(1): 196--210. \href{https://doi.org/10.1137/0110015}{doi:10.1137/0110015}.
+\bibitem{kodak} Franzen R. Kodak Lossless True Color Image Suite. \url{https://r0k.us/graphics/kodak/}（访问：2026-12-13）.
+\bibitem{heapq} Python Software Foundation. \texttt{heapq}: \texttt{nsmallest} documentation. \url{https://docs.python.org/3/library/heapq.html}（访问：2026-12-13）.
+\bibitem{scipy} SciPy Developers. \texttt{scipy.signal.fftconvolve}. \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.fftconvolve.html}（访问：2026-12-13）.
+\bibitem{commons} Wikimedia Commons. 四幅古籍扫描的文件页、原图与许可，逐项链接见项目 \pathcode{ancient_book_experiment/} 下的《来源.md》；图像归属与授权以各文件页标注为准。
+\end{thebibliography}
+\endgroup
+\end{document}

@@ -1,0 +1,32 @@
+[
+  {
+    "command": [
+      "D:\\Anaconda\\python.exe",
+      "-m",
+      "unittest",
+      "tests.test_greedy",
+      "tests.test_beam_search",
+      "tests.test_evaluation",
+      "supplementary_experiment.test_seam_loss",
+      "irregular_reconstruction.test_pipeline",
+      "-v"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "D:\\Anaconda\\python.exe",
+      "-m",
+      "tests.test_held_karp"
+    ],
+    "returncode": 0
+  },
+  {
+    "command": [
+      "D:\\Anaconda\\python.exe",
+      "-m",
+      "tests.test_local_search"
+    ],
+    "returncode": 0
+  }
+]

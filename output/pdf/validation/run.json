@@ -1,0 +1,26 @@
+{
+  "date_local": "2026-12-13",
+  "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:09:58) [MSC v.1929 64 bit (AMD64)]",
+  "numpy": "2.3.5",
+  "pillow": "12.0.0",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel Core i5-1035G1",
+  "physical_cores": 4,
+  "logical_processors": 8,
+  "application_workers": 1,
+  "numeric_threads": 1,
+  "warmups": 1,
+  "timing_repeats": 5,
+  "timing_scope": "function call only; no I/O, scoring or rendering",
+  "seed_scope": "10 images x n in [8,16] x seeds [0,1,2,3,4]; ten insertion starts per solve",
+  "archived_equal_records": 220,
+  "elapsed_s": 49.897948999999926,
+  "source_sha256": {
+    "src/matching_cost.py": "254a91a33607b724721fd6fe223720f5af91c5b741529c4bb42b810a99bc6cc1",
+    "src/greedy.py": "8bc64c616d50f5f1bf3d95efee56627a86b86bb32194b0ae2debf346ac5fc198",
+    "src/beam_search.py": "916d0bb06573ddf073e08195c97f716dffcf3556ef66db3202700800586ed5cc",
+    "src/local_search.py": "6bb0b23216cb561b0721cf5a2a8be84e3aa03433be0cb3aa07571da904f38852",
+    "src/held_karp.py": "7927fda03e44a3d35abb85ef7bbf4fe03c81d3b06198b38212f524e23fe363fa",
+    "src/evaluation.py": "4fff4ee8c2e3227412b4d0b922f7a40f062609a450424acfd912e4fabb91c47b"
+  }
+}
